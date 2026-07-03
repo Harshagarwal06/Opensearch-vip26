@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../dragonfly_schema_step"
+		}
+	],
+	"settings": {}
+}

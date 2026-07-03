@@ -1,0 +1,239 @@
+name: opensearch-vip26
+
+x-podman:
+  default_net_name_compat: true
+  default_net_behavior_compat: true
+
+# SELinux label disable — required for volume mounts in WSL / Podman
+x-sec: &sec
+  security_opt:
+    - label=disable
+  restart: unless-stopped
+
+# ── Infrastructure ─────────────────────────────────────────────────────────────
+services:
+  kafka:
+    <<: *sec
+    image: docker.io/apache/kafka:latest
+    container_name: kafka
+    hostname: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  opensearch:
+    <<: *sec
+    image: docker.io/opensearchproject/opensearch:2.11.0
+    container_name: opensearch
+    hostname: opensearch
+    environment:
+      cluster.name: opensearch-cluster
+      node.name: opensearch-node
+      discovery.type: single-node
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  dragonfly:
+    <<: *sec
+    image: ghcr.io/dragonflydb/dragonfly:latest
+    container_name: dragonfly
+    hostname: dragonfly
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+# ── Application services ───────────────────────────────────────────────────────
+  feature-store:
+    <<: *sec
+    build:
+      context: .
+      dockerfile: ./services/feature-store/Dockerfile
+    container_name: feature-store
+    hostname: feature-store
+    ports:
+      - "9005:9000"
+
+  realtime-ml-service:
+    <<: *sec
+    build:
+      context: .
+      dockerfile: ./services/realtime-ml-service/Dockerfile
+    container_name: realtime-ml-service
+    hostname: realtime-ml-service
+    volumes:
+      - ./services/realtime-ml-service:/app
+      - ./environment_setup/dragonfly_deployment/schema/realtime-ml-service_dragonfly_schema.py:/app/dragonfly_schema.py
+    depends_on:
+      kafka:
+        condition: service_healthy
+      dragonfly:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER: kafka:9092
+      EMBED_URL: http://realtime-ml-service:8005/embed
+      FEATURE_STORE_URL: http://feature-store:9000
+    ports:
+      - "8005:8005"
+
+  ingestion-service:
+    <<: *sec
+    build: ./services/ingestion-service
+    container_name: ingestion-service
+    hostname: ingestion-service
+    volumes:
+      - ./services/ingestion-service:/app/ingest_app
+    depends_on:
+      kafka:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER: kafka:9092
+      OPENSEARCH_HOST: opensearch
+    ports:
+      - "8010:8001"
+
+  segmentation-service:
+    <<: *sec
+    build:
+      context: .
+      dockerfile: ./services/segmentation-service/Dockerfile
+    container_name: segmentation-service
+    hostname: segmentation-service
+    volumes:
+      - ./services/segmentation-service:/app
+      - ./environment_setup/dragonfly_deployment/schema/segmentation-service_dragonfly_schema.py:/app/dragonfly_schema.py
+    depends_on:
+      kafka:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+      dragonfly:
+        condition: service_healthy
+      realtime-ml-service:
+        condition: service_started
+    environment:
+      KAFKA_BROKER: kafka:9092
+      EMBED_URL: http://realtime-ml-service:8005/embed
+      EMBED_BATCH_URL: http://realtime-ml-service:8005/embed/batch
+      OPENSEARCH_URL: http://opensearch:9200
+
+  intelligence-service:
+    <<: *sec
+    build:
+      context: .
+      dockerfile: ./services/intelligence-service/Dockerfile
+    container_name: intelligence-service
+    hostname: intelligence-service
+    volumes:
+      - ./services/intelligence-service:/app
+      - ./environment_setup/dragonfly_deployment/schema/intelligence-service_dragonfly_schema.py:/app/dragonfly_schema.py
+    depends_on:
+      kafka:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER: kafka:9092
+      OPENSEARCH_URL: http://opensearch:9200
+
+  llm-service:
+    <<: *sec
+    build: ./services/llm-service
+    container_name: llm-service
+    hostname: llm-service
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8011:8001"
+
+  monitoring-service:
+    <<: *sec
+    build: ./services/monitoring-service
+    container_name: monitoring-service
+    hostname: monitoring-service
+    ports:
+      - "8020:8020"
+
+  search-service:
+    <<: *sec
+    build: ./services/search-service
+    container_name: search-service
+    hostname: search-service
+    volumes:
+      - ./services/search-service:/app
+    depends_on:
+      ingestion-service:
+        condition: service_started
+      opensearch:
+        condition: service_healthy
+    environment:
+      INGESTION_SERVICE_URL: http://ingestion-service:8001
+      EMBEDDING_SERVICE_URL: http://realtime-ml-service:8005/embed
+      OPENSEARCH_SERVICE_HOST: opensearch
+    ports:
+      - "9000:8030"
+
+# ── Batch job (opt-in only) ────────────────────────────────────────────────────
+  batch-ml-service:
+    <<: *sec
+    build:
+      context: .
+      dockerfile: ./services/batch-ml-service/Dockerfile
+    container_name: batch-ml-service
+    profiles:
+      - batch
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    restart: "no"
+
+  kafka-ui:
+    <<: *sec
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    hostname: kafka-ui
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+networks:
+  default:
+    name: opensearch-vip26-net

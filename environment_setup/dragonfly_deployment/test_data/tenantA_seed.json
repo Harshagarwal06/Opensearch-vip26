@@ -1,0 +1,343 @@
+{
+  "_comment": "Seed data reference for tenantA — all namespaces. Used by seed_test_data.py and validate_schema.py.",
+  "tenant": "tenantA",
+  "call_id": "test-call-001",
+  "agent_id": "agent-001",
+
+  "global": {
+    "global:tenants": { "type": "SET", "members": ["tenantA", "tenantB"] },
+    "global:tenant:tenantA:config": {
+      "type": "HASH",
+      "fields": {
+        "plan": "enterprise",
+        "max_calls_per_day": "10000",
+        "region": "us-east-1",
+        "opensearch_index": "calls-tenantA"
+      }
+    },
+    "global:tenant:tenantA:quota": {
+      "type": "HASH",
+      "fields": {
+        "calls_today": "0",
+        "tokens_today": "0",
+        "last_reset": "2024-01-15T00:00:00+00:00"
+      }
+    },
+    "global:schema_version": { "type": "STRING", "value": "v1" }
+  },
+
+  "seg": {
+    "tenantA:seg:centroids:v1": {
+      "type": "STRING",
+      "ttl_s": 600,
+      "value": "[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]"
+    },
+    "tenantA:seg:call:test-call-001:status": {
+      "type": "STRING",
+      "ttl_s": 86400,
+      "value": "completed"
+    },
+    "tenantA:seg:call:test-call-001:segments": {
+      "type": "STRING",
+      "ttl_s": 7200,
+      "value": "[{\"text\": \"Hello\", \"start_s\": 0.0, \"end_s\": 2.5, \"speaker\": \"AGENT\"}]"
+    },
+    "tenantA:seg:window_config": {
+      "type": "HASH",
+      "ttl_s": null,
+      "fields": {
+        "segment_min_words": "3",
+        "max_speakers": "10"
+      }
+    }
+  },
+
+  "ml": {
+    "tenantA:ml:centroids:v1": {
+      "type": "STRING",
+      "ttl_s": 600,
+      "value": "[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]"
+    },
+    "tenantA:ml:embed:a3f9b2c1d4e5f678": {
+      "type": "STRING",
+      "ttl_s": 3600,
+      "value": "[0.12, 0.34, 0.56]"
+    },
+    "tenantA:ml:model:sentiment:meta": {
+      "type": "HASH",
+      "ttl_s": null,
+      "fields": {
+        "model_name": "distilbert-base-uncased",
+        "version": "1.0.0",
+        "loaded_at": "2024-01-15T10:00:00+00:00",
+        "device": "cpu"
+      }
+    },
+    "tenantA:ml:cluster:2:stats": {
+      "type": "HASH",
+      "ttl_s": 3600,
+      "fields": {
+        "call_count": "142",
+        "avg_sentiment": "0.72",
+        "top_intent": "billing_query",
+        "updated_at": "2024-01-15T10:00:00+00:00"
+      }
+    }
+  },
+
+  "fs": {
+    "tenantA:fs:centroids:v1": {
+      "type": "STRING",
+      "ttl_s": 600,
+      "value": "[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]"
+    },
+    "tenantA:fs:agent:agent-001:features": {
+      "type": "HASH",
+      "ttl_s": 86400,
+      "fields": {
+        "avg_sentiment": "0.68",
+        "call_count": "234",
+        "top_intent": "billing_query",
+        "avg_duration_s": "185",
+        "updated_at": "2024-01-15T10:00:00+00:00"
+      }
+    },
+    "tenantA:fs:model:cluster:v1": {
+      "type": "STRING",
+      "ttl_s": null,
+      "value": "models/cluster_v1.pkl"
+    }
+  },
+
+  "intel": {
+    "tenantA:intel:label:b2c3d4e5f6a7b8c9": {
+      "type": "HASH",
+      "ttl_s": 43200,
+      "fields": {
+        "label": "billing_query",
+        "score": "0.94",
+        "path": "cluster",
+        "created_at": "2024-01-15T10:00:00+00:00"
+      }
+    },
+    "tenantA:intel:call:test-call-001:result": {
+      "type": "HASH",
+      "ttl_s": 43200,
+      "fields": {
+        "label": "billing_query",
+        "path": "cluster",
+        "latency_ms": "12",
+        "decided_at": "2024-01-15T10:00:00+00:00"
+      }
+    },
+    "tenantA:intel:cb:llm-service:state": {
+      "type": "HASH",
+      "ttl_s": 300,
+      "fields": {
+        "state": "closed",
+        "fail_count": "0",
+        "last_fail_ts": "",
+        "open_since": ""
+      }
+    }
+  },
+
+  "llm": {
+    "tenantA:llm:result:c3d4e5f6a7b8c9d0": {
+      "type": "HASH",
+      "ttl_s": 86400,
+      "fields": {
+        "label": "cancel_service",
+        "confidence": "0.97",
+        "tokens_used": "412",
+        "model": "gpt-4o-mini",
+        "inferred_at": "2024-01-15T10:00:00+00:00"
+      }
+    },
+    "tenantA:llm:batch:batch-001:status": {
+      "type": "HASH",
+      "ttl_s": 86400,
+      "fields": {
+        "status": "completed",
+        "total": "50",
+        "processed": "50",
+        "started_at": "2024-01-15T09:00:00+00:00"
+      }
+    },
+    "tenantA:llm:rate:openai:rpm": {
+      "type": "STRING",
+      "ttl_s": 60,
+      "value": "3"
+    },
+    "tenantA:llm:cb:openai:state": {
+      "type": "HASH",
+      "ttl_s": 300,
+      "fields": {
+        "state": "closed",
+        "fail_count": "0",
+        "last_fail_ts": ""
+      }
+    }
+  },
+
+  "gw": {
+    "tenantA:gw:session:d4e5f6a7b8c9d0e1": {
+      "type": "HASH",
+      "ttl_s": 3600,
+      "fields": {
+        "user_id": "user-42",
+        "tenant": "tenantA",
+        "roles": "analyst",
+        "expires_at": "2024-01-15T11:00:00+00:00"
+      }
+    },
+    "tenantA:gw:rl:ip:127.0.0.1": {
+      "type": "STRING",
+      "ttl_s": 60,
+      "value": "1"
+    },
+    "tenantA:gw:cb:intelligence-service:state": {
+      "type": "HASH",
+      "ttl_s": 300,
+      "fields": {
+        "state": "closed",
+        "fail_count": "0"
+      }
+    }
+  },
+
+  "mon": {
+    "tenantA:mon:drift:cluster:run-001": {
+      "type": "HASH",
+      "ttl_s": 604800,
+      "fields": {
+        "status": "passed",
+        "ks_statistic": "0.04",
+        "p_value": "0.23",
+        "threshold": "0.05",
+        "triggered_retrain": "0",
+        "baseline_size": "1000",
+        "current_size": "200",
+        "run_at": "2024-01-15T08:00:00+00:00"
+      }
+    },
+    "tenantA:mon:alert:alert-001": {
+      "type": "HASH",
+      "ttl_s": 2592000,
+      "fields": {
+        "severity": "warning",
+        "message": "Drift detected for cluster model",
+        "fired_at": "2024-01-15T08:05:00+00:00",
+        "resolved_at": ""
+      }
+    },
+    "tenantA:mon:health:segmentation-service": {
+      "type": "HASH",
+      "ttl_s": 30,
+      "fields": {
+        "status": "healthy",
+        "last_seen_at": "2024-01-15T10:00:00+00:00",
+        "version": "1.0.0"
+      }
+    }
+  },
+
+  "trace": {
+    "tenantA:trace:call:test-call-001:pipeline": {
+      "type": "STRING",
+      "ttl_s": 604800,
+      "value": {
+        "call_id": "test-call-001",
+        "tenant": "tenantA",
+        "status": "completed",
+        "path": "cluster",
+        "total_duration_ms": 850,
+        "steps": [
+          {"step": "ingested",     "status": "ok", "duration_ms": 110},
+          {"step": "segmented",    "status": "ok", "duration_ms": 125},
+          {"step": "ml_enriched",  "status": "ok", "duration_ms": 140},
+          {"step": "intel_routed", "status": "ok", "duration_ms": 155},
+          {"step": "llm_labeled",  "status": "skipped", "duration_ms": 0},
+          {"step": "indexed",      "status": "ok", "duration_ms": 185}
+        ],
+        "started_at": "2024-01-15T10:00:00.000+00:00",
+        "completed_at": "2024-01-15T10:00:00.850+00:00"
+      }
+    },
+    "tenantA:trace:call:test-call-001:step:ingested": {
+      "type": "HASH",
+      "ttl_s": 604800,
+      "fields": {
+        "service": "ingestion-service",
+        "status": "ok",
+        "started_at": "2024-01-15T10:00:00.000+00:00",
+        "ended_at": "2024-01-15T10:00:00.110+00:00",
+        "duration_ms": "110",
+        "error": "",
+        "meta": "{\"kafka_offset\": 12345, \"partition\": 2}"
+      }
+    },
+    "tenantA:trace:call:test-call-001:step:segmented": {
+      "type": "HASH",
+      "ttl_s": 604800,
+      "fields": {
+        "service": "segmentation-service",
+        "status": "ok",
+        "started_at": "2024-01-15T10:00:00.110+00:00",
+        "ended_at": "2024-01-15T10:00:00.235+00:00",
+        "duration_ms": "125",
+        "error": "",
+        "meta": "{\"segments\": 4, \"speakers\": 2}"
+      }
+    },
+    "tenantA:trace:call:test-call-001:step:ml_enriched": {
+      "type": "HASH",
+      "ttl_s": 604800,
+      "fields": {
+        "service": "realtime-ml-service",
+        "status": "ok",
+        "started_at": "2024-01-15T10:00:00.235+00:00",
+        "ended_at": "2024-01-15T10:00:00.375+00:00",
+        "duration_ms": "140",
+        "error": "",
+        "meta": "{\"cluster_id\": 2, \"sentiment\": 0.72, \"embedding_cached\": false}"
+      }
+    },
+    "tenantA:trace:call:test-call-001:step:intel_routed": {
+      "type": "HASH",
+      "ttl_s": 604800,
+      "fields": {
+        "service": "intelligence-service",
+        "status": "ok",
+        "started_at": "2024-01-15T10:00:00.375+00:00",
+        "ended_at": "2024-01-15T10:00:00.530+00:00",
+        "duration_ms": "155",
+        "error": "",
+        "meta": "{\"path\": \"cluster\", \"label\": \"billing_query\", \"score\": 0.94}"
+      }
+    },
+    "tenantA:trace:call:test-call-001:step:indexed": {
+      "type": "HASH",
+      "ttl_s": 604800,
+      "fields": {
+        "service": "ingestion-service",
+        "status": "ok",
+        "started_at": "2024-01-15T10:00:00.665+00:00",
+        "ended_at": "2024-01-15T10:00:00.850+00:00",
+        "duration_ms": "185",
+        "error": "",
+        "meta": "{\"opensearch_index\": \"calls-tenantA\", \"doc_id\": \"test-call-001\"}"
+      }
+    },
+    "tenantA:trace:active": {
+      "type": "SET",
+      "ttl_s": 86400,
+      "members": ["in-flight-call-123"]
+    },
+    "tenantA:trace:completed": {
+      "type": "ZSET",
+      "ttl_s": 2592000,
+      "entries": [{"member": "test-call-001", "score": 1705313200850}]
+    }
+  }
+}

@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dragonfly
+  labels:
+    app: dragonfly
+    hydra.verint.com/owner: "manish.kumar01"
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/env: "dev"
+    hydra.verint.com/team: "himalayanpeaks"
+    hydra.verint.com/owning-vp: "johnathan.oelsner"
+    hydra.verint.com/product-short-code: "a"
+    hydra.verint.com/production: "false"
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dragonfly
+
+  template:
+    metadata:
+      labels:
+        app: dragonfly
+        hydra.verint.com/owner: "manish.kumar01"
+        hydra.verint.com/pci-compliant: "false"
+        hydra.verint.com/env: "dev"
+        hydra.verint.com/team: "himalayanpeaks"
+        hydra.verint.com/owning-vp: "johnathan.oelsner"
+        hydra.verint.com/product-short-code: "a"
+        hydra.verint.com/production: "false"
+
+    spec:
+      imagePullSecrets:
+        - name: test-quay-sa   # safe to keep (won’t break public image)
+
+      containers:
+        - name: dragonfly
+          image: ghcr.io/dragonflydb/dragonfly:latest
+          ports:
+            - containerPort: 6379
+
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dragonfly
+  labels:
+    hydra.verint.com/owner: "manish.kumar01"
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/env: "dev"
+    hydra.verint.com/team: "himalayanpeaks"
+    hydra.verint.com/owning-vp: "johnathan.oelsner"
+    hydra.verint.com/product-short-code: "a"
+    hydra.verint.com/production: "false"
+
+spec:
+  selector:
+    app: dragonfly
+  ports:
+    - port: 6379
+      targetPort: 6379

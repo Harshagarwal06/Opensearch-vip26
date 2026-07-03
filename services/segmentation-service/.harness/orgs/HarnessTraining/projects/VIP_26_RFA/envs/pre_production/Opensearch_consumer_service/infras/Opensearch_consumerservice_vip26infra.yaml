@@ -1,0 +1,13 @@
+infrastructureDefinition:
+  name: Opensearch_consumerservice_vip26-infra
+  identifier: Opensearch_consumerservice_vip26infra
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA
+  environmentRef: Opensearch_consumer_service
+  deploymentType: Kubernetes
+  type: KubernetesDirect
+  spec:
+    connectorRef: vip26rfasaconnjit
+    namespace: test-quay-vip26-rfa
+    releaseName: release-<+INFRA_KEY_SHORT_ID>
+  allowSimultaneousDeployments: false

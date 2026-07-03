@@ -1,0 +1,22 @@
+{
+  "type": "record",
+  "name": "LlmResultEvent",
+  "namespace": "com.verint.events",
+  "doc": "Result produced by the LLM refinement service for a single segment.",
+  "fields": [
+    {
+      "name": "call_id",
+      "type": ["null", "string"],
+      "default": null
+    },
+    {
+      "name": "text",
+      "type": ["null", "string"],
+      "default": null
+    },
+    {
+      "name": "label",
+      "type": "string"
+    }
+  ]
+}

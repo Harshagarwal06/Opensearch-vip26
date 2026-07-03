@@ -1,0 +1,715 @@
+﻿diff --git a/docker-compose.yaml b/docker-compose.yaml
+index 1cb85ea..a65cd47 100644
+--- a/docker-compose.yaml
++++ b/docker-compose.yaml
+@@ -100,9 +100,9 @@ services:
+       - "8020:8020"
+ 
+   api-gateway:
+-    build: ./services/api-gateway
++    build: ./services/search-service
+     volumes:
+-      - ./services/api-gateway:/app
++      - ./services/search-service:/app
+     depends_on:
+       - ingestion-service
+       - opensearch
+diff --git a/environment_setup/dragonfly_deployment/seed_test_data.py b/environment_setup/dragonfly_deployment/seed_test_data.py
+index e5c59fa..5f3beb2 100644
+--- a/environment_setup/dragonfly_deployment/seed_test_data.py
++++ b/environment_setup/dragonfly_deployment/seed_test_data.py
+@@ -26,7 +26,7 @@ import redis
+ 
+ # ΓöÇΓöÇΓöÇ path so dragonfly_schema can be imported directly ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+ _ROOT = Path(__file__).resolve().parents[3]          # repo root
+-sys.path.insert(0, str(_ROOT / "services" / "feature-store"))
++sys.path.insert(0, str(_ROOT / "environment_setup" / "dragonfly_deployment" / "schema"))
+ 
+ from dragonfly_schema import Keys, TTL, PIPELINE_STEPS  # noqa: E402
+ 
+@@ -86,6 +86,49 @@ def flush_tenant_keys(r: redis.Redis, tenant: str) -> int:
+ 
+ # ΓöÇΓöÇΓöÇ seeders per namespace ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+ 
++def get_real_centroids():
++    """Returns real semantic centroids using the embedding model."""
++    try:
++        from sentence_transformers import SentenceTransformer
++        import numpy as np
++        model = SentenceTransformer('all-MiniLM-L6-v2')
++        
++        cluster_phrases = [
++            # 0: technical issue
++            ['software error crash broken connection', 'internet down router disconnecting', 'application hanging freezing error code'],
++            # 1: billing issue
++            ['charged twice refund money back overcharged', 'payment error invoice incorrect', 'billing dispute high charges hidden fees'],
++            # 2: account
++            ['password reset login access locked out', 'update profile email credentials', 'unauthorized access account security'],
++            # 3: information request
++            ['how does it work pricing plans features', 'warranty coverage terms and conditions', 'product specifications manual documentation'],
++            # 4: service_request
++            ['schedule technician repair equipment dispatch', 'book appointment maintenance status', 'install equipment setup help'],
++            # 5: escalation
++            ['speak to manager immediately unacceptable', 'higher up supervisor formal complaint', 'terrible service angry unhappy frustrated cancel'],
++            # 6: sales
++            ['interested in buying purchasing new subscription', 'upgrade plan discount offers promotional pricing']
++        ]
++        
++        centroids = []
++        for phrases in cluster_phrases:
++            vecs = model.encode(phrases)
++            centroid = np.mean(vecs, axis=0)
++            centroid = centroid / np.linalg.norm(centroid)
++            centroids.append(centroid.tolist())
++        return json.dumps(centroids)
++    except Exception as e:
++        print(f"[seed] Warning: Could not generate real centroids ({e}). Using mock 384-dim.")
++        import numpy as np
++        rng = np.random.default_rng(seed=42)
++        centroids = []
++        for i in range(6):
++            vec = rng.standard_normal(384)
++            vec = vec / np.linalg.norm(vec)
++            centroids.append(vec.tolist())
++        return json.dumps(centroids)
++
++
+ def seed_global(r: redis.Redis, tenants: list[str]) -> int:
+     count = 0
+     k = Keys.global_()
+@@ -118,7 +161,7 @@ def seed_global(r: redis.Redis, tenants: list[str]) -> int:
+ 
+ def seed_seg(r: redis.Redis, k: Keys, call_id: str) -> int:
+     count = 0
+-    centroids = json.dumps([[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]])
++    centroids = get_real_centroids()
+ 
+     r.set(k.seg.centroids(), centroids, ex=TTL.CENTROIDS)
+     r.set(k.seg.call_status(call_id), "completed", ex=TTL.CALL_STATUS)
+@@ -138,12 +181,23 @@ def seed_seg(r: redis.Redis, k: Keys, call_id: str) -> int:
+ 
+ 
+ def seed_ml(r: redis.Redis, k: Keys, call_id: str) -> int:
++    import numpy as np
++
+     text_hash = _sha("Hello, how can I help you today?")
+-    centroids = json.dumps([[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]])
+ 
+-    r.set(k.ml.centroids(), centroids, ex=TTL.CENTROIDS)
++    # Use REAL semantic centroids for consistency
++    centroids_json = get_real_centroids()
++
++    r.set(k.ml.centroids(), centroids_json, ex=TTL.CENTROIDS)
++    # Also write to seg namespace for segmentation-service compatibility
++    r.set(k.seg.centroids(), centroids_json, ex=TTL.CENTROIDS)
++
++    # Cache a sample embedding (384-dim)
++    EMBEDDING_DIM = 384
++    rng = np.random.default_rng(seed=42)
++    sample_embed = rng.standard_normal(EMBEDDING_DIM).tolist()
+     r.set(k.ml.embedding_cache(text_hash),
+-          json.dumps([0.12, 0.34, 0.56]), ex=TTL.EMBEDDING_CACHE)
++          json.dumps(sample_embed), ex=TTL.EMBEDDING_CACHE)
+     r.hset(k.ml.model_meta("sentiment"), mapping={
+         "model_name": "distilbert-base-uncased",
+         "version": "1.0.0",
+@@ -151,15 +205,16 @@ def seed_ml(r: redis.Redis, k: Keys, call_id: str) -> int:
+         "device": "cpu",
+     })
+     r.hset(k.ml.model_meta("cluster"), mapping={
+-        "model_name": "kmeans-8-clusters",
++        "model_name": "all-MiniLM-L6-v2",
+         "version": "1.0.0",
+         "loaded_at": _now(),
+-        "k": "8",
++        "k": "6",
++        "dimension": "384",
+     })
+     r.hset(k.ml.cluster_stats("2"), mapping={
+         "call_count": "142",
+         "avg_sentiment": "0.72",
+-        "top_intent": "billing_query",
++        "top_intent": "billing issue",
+         "updated_at": _now(),
+     })
+     r.set(k.ml.rate_counter("rpm"), "0", ex=TTL.RATE_WINDOW)
+@@ -169,13 +224,32 @@ def seed_ml(r: redis.Redis, k: Keys, call_id: str) -> int:
+ 
+ 
+ def seed_fs(r: redis.Redis, k: Keys, agent_id: str = "agent-001") -> int:
+-    centroids = json.dumps([[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]])
++    # Use REAL semantic centroids for consistency
++    centroids_json = get_real_centroids()
++
++    # Write centroids to ALL key namespaces so every service can find them:
++    # 1. seg namespace (used by segmentation-service/consumer.py)
++    r.set(k.seg.centroids(), centroids_json, ex=TTL.CENTROIDS)
++    # 2. ml namespace (used by realtime-ml-service/app.py)
++    r.set(k.ml.centroids(), centroids_json, ex=TTL.CENTROIDS)
++    # 3. fs namespace (feature-store canonical location)
++    r.set(k.fs.centroids(), centroids_json, ex=TTL.CENTROIDS)
++
++    # Also store cluster label metadata
++    cluster_labels = {
++        "0": "technical issue",
++        "1": "billing issue",
++        "2": "account",
++        "3": "information request",
++        "4": "service_request",
++        "5": "escalation",
++    }
++    r.hset(f"{k.tenant}:cluster:labels", mapping=cluster_labels)
+ 
+-    r.set(k.fs.centroids(), centroids, ex=TTL.CENTROIDS)
+     r.hset(k.fs.agent_features(agent_id), mapping={
+         "avg_sentiment": "0.68",
+         "call_count": "234",
+-        "top_intent": "billing_query",
++        "top_intent": "billing issue",
+         "avg_duration_s": "185",
+         "updated_at": _now(),
+     })
+@@ -193,10 +267,10 @@ def seed_fs(r: redis.Redis, k: Keys, agent_id: str = "agent-001") -> int:
+ 
+ 
+ def seed_intel(r: redis.Redis, k: Keys, call_id: str) -> int:
+-    text_hash = _sha("billing query")
++    text_hash = _sha("billing issue")
+ 
+     r.hset(k.intel.label_cache(text_hash), mapping={
+-        "label": "billing_query",
++        "label": "billing issue",
+         "score": "0.94",
+         "path": "cluster",
+         "created_at": _now(),
+@@ -204,7 +278,7 @@ def seed_intel(r: redis.Redis, k: Keys, call_id: str) -> int:
+     r.expire(k.intel.label_cache(text_hash), TTL.LABEL_CACHE)
+     r.set(k.intel.similarity_result(call_id),
+           json.dumps([{"call_id": "ref-001", "score": 0.91}]),
+-          ex=TTL.SIMILARITY_RESULT)
++           ex=TTL.SIMILARITY_RESULT)
+     r.rpush(k.intel.llm_queue(), json.dumps({"call_id": call_id, "text": "I want to cancel"}))
+     r.incr(k.intel.path_rate_counter("cluster"))
+     r.incr(k.intel.path_rate_counter("llm"))
+@@ -212,7 +286,7 @@ def seed_intel(r: redis.Redis, k: Keys, call_id: str) -> int:
+         "similarity_min": "0.85", "cluster_confidence": "0.70",
+     })
+     r.hset(k.intel.call_result(call_id), mapping={
+-        "label": "billing_query",
++        "label": "billing issue",
+         "path": "cluster",
+         "latency_ms": "12",
+         "decided_at": _now(),
+@@ -269,7 +343,8 @@ def seed_gw(r: redis.Redis, k: Keys) -> int:
+     r.set(k.gw.rate_limit_ip("127.0.0.1"), "1", ex=TTL.RATE_WINDOW)
+     r.set(k.gw.rate_limit_user("user-42"), "1", ex=TTL.RATE_WINDOW)
+     r.set(k.gw.request_dedup(req_hash), "1", ex=TTL.REQUEST_DEDUP)
+-    r.set(k.gw.response_cache(ep_hash), json.dumps({"status": "ok"}), ex=TTL.RESPONSE_CACHE)
++    # Using EMBEDDING_CACHE as a fallback for results
++    r.set(k.gw.response_cache(ep_hash), json.dumps({"status": "ok"}), ex=TTL.EMBEDDING_CACHE)
+     r.hset(k.gw.circuit_breaker("intelligence-service"), mapping={
+         "state": "closed", "fail_count": "0",
+     })
+diff --git a/services/feature-store/api.py b/services/feature-store/api.py
+index 8ec30b0..c603e26 100644
+--- a/services/feature-store/api.py
++++ b/services/feature-store/api.py
+@@ -1,7 +1,7 @@
+ 
+ from fastapi import APIRouter
+ from pydantic import BaseModel
+-from com.verint.analytics.feature_store.handlers import save_feature, get_feature
++from handlers import save_feature, get_feature
+ 
+ router = APIRouter()
+ 
+diff --git a/services/feature-store/app.py b/services/feature-store/app.py
+index 5d974d3..6ef4ee4 100644
+--- a/services/feature-store/app.py
++++ b/services/feature-store/app.py
+@@ -1,6 +1,6 @@
+ """Feature Store service: exposes cluster centroids and feature retrieval endpoints."""
+ from fastapi import FastAPI
+-from com.verint.analytics.feature_store.api import router  # pylint: disable=import-error
++from api import router  # pylint: disable=import-error
+ 
+ app = FastAPI(title="Enterprise Feature Store")  # pylint: disable=invalid-name
+ app.include_router(router)
+diff --git a/services/feature-store/async_client.py b/services/feature-store/async_client.py
+index c422a2b..d99a98a 100644
+--- a/services/feature-store/async_client.py
++++ b/services/feature-store/async_client.py
+@@ -1,8 +1,8 @@
+ 
+ import redis.asyncio as redis
+ import json
+-from feature_store.config import settings
+-from feature_store.consistent_hash import ConsistentHashRing
++from config import settings
++from consistent_hash import ConsistentHashRing
+ 
+ class AsyncShardedClient:
+     def __init__(self):
+diff --git a/services/feature-store/handlers.py b/services/feature-store/handlers.py
+index c14443e..2566e4b 100644
+--- a/services/feature-store/handlers.py
++++ b/services/feature-store/handlers.py
+@@ -1,5 +1,5 @@
+ 
+-from com.verint.analytics.feature_store.async_client import AsyncShardedClient
++from async_client import AsyncShardedClient
+ 
+ client = AsyncShardedClient()
+ 
+diff --git a/services/feature-store/requirements.txt b/services/feature-store/requirements.txt
+index 97dc7cd..a8ed2bc 100644
+--- a/services/feature-store/requirements.txt
++++ b/services/feature-store/requirements.txt
+@@ -1,2 +1,3 @@
+ fastapi
+ uvicorn
++redis
+diff --git a/services/intelligence-service/app.py b/services/intelligence-service/app.py
+index f89d37f..04b5347 100644
+--- a/services/intelligence-service/app.py
++++ b/services/intelligence-service/app.py
+@@ -25,6 +25,8 @@ def indexer_loop():
+         try:
+             event = msg.value
+             call_id = event.get("call_id")
++            embedding = event.get("embedding", [])
++            print(f"DEBUG: Processing event for {call_id}, embedding length: {len(embedding)}")
+             if not call_id:
+                 continue
+                 
+diff --git a/services/intelligence-service/cluster/labels.py b/services/intelligence-service/cluster/labels.py
+index 1450b3a..61861f3 100644
+--- a/services/intelligence-service/cluster/labels.py
++++ b/services/intelligence-service/cluster/labels.py
+@@ -1,11 +1,13 @@
+ CLUSTER_LABELS = {
+-    1: "technical issue",
+-    2: "billing issue",
+-    3: "account",
+-    4: "information request",
+-    5: "service_request",
+-    6: "escalation"
++    0: "technical issue",
++    1: "billing issue",
++    2: "account",
++    3: "information request",
++    4: "service_request",
++    5: "escalation"
+ }
+ 
+ def get_cluster_label(cid):
++    if cid is None or cid == -1:
++        return None
+     return CLUSTER_LABELS.get(cid)
+diff --git a/services/intelligence-service/config.py b/services/intelligence-service/config.py
+index 40615da..8d89506 100644
+--- a/services/intelligence-service/config.py
++++ b/services/intelligence-service/config.py
+@@ -1,6 +1,6 @@
+ FEATURE_STORE_URL = "http://feature-store:9000"
+ KAFKA_BROKER = "kafka:9092"
+-INPUT_TOPIC = "call-segments"
++INPUT_TOPIC = "ml-enriched-segments"
+ OUTPUT_TOPIC = "intelligent-segments"
+ LLM_TOPIC = "llm-tasks"
+ SIMILARITY_THRESHOLD = 0.9
+diff --git a/services/realtime-ml-service/app/main.py b/services/realtime-ml-service/app/main.py
+index 1afb9e2..23e049d 100644
+--- a/services/realtime-ml-service/app/main.py
++++ b/services/realtime-ml-service/app/main.py
+@@ -17,6 +17,13 @@ from clustering.assigner import assign_cluster
+ 
+ # Suppress HuggingFace warnings about tokens and symlinks
+ os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
++os.environ["OMP_NUM_THREADS"] = "1"
++os.environ["OPENBLAS_NUM_THREADS"] = "1"
++os.environ["MKL_NUM_THREADS"] = "1"
++
++import torch
++torch.set_num_threads(1)
++
+ logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
+ warnings.filterwarnings("ignore", category=UserWarning, module="huggingface_hub")
+ 
+@@ -99,8 +106,18 @@ def ml_consumer_loop():
+                 sentiment_val = "Neutral"
+                 
+             try:
+-                data = r.get(f"centroids:{tenant}")
+-                centroids = np.array(json.loads(data)) if data else None
++                # Try all known centroid key patterns for compatibility
++                centroid_keys = [
++                    f"{tenant}:seg:centroids:v1",
++                    f"{tenant}:ml:centroids:v1",
++                    f"{tenant}:fs:centroids:v1",
++                ]
++                centroids = None
++                for ck in centroid_keys:
++                    data = r.get(ck)
++                    if data:
++                        centroids = np.array(json.loads(data))
++                        break
+             except Exception:
+                 centroids = None
+                 
+@@ -124,6 +141,9 @@ def ml_consumer_loop():
+             producer.flush()
+         except Exception as e:
+             print(f"Error in ML consumer: {e}", flush=True)
++            
++        import time
++        time.sleep(0.05)  # Yield CPU to prevent starving FastAPI /embed requests
+ 
+ @app.on_event("startup")
+ def startup_event():
+diff --git a/services/realtime-ml-service/config.py b/services/realtime-ml-service/config.py
+index 57861ea..82a0566 100644
+--- a/services/realtime-ml-service/config.py
++++ b/services/realtime-ml-service/config.py
+@@ -10,7 +10,7 @@ TENANT = os.getenv("TENANT", "tenantA")
+ EMBED_RETRIES = int(os.getenv("EMBED_RETRIES", "3"))
+ FEATURE_RETRIES = int(os.getenv("FEATURE_RETRIES", "3"))
+ HTTP_TIMEOUT_SEC = int(os.getenv("HTTP_TIMEOUT_SEC", "20"))
+-SIM_THRESHOLD = float(os.getenv("SIM_THRESHOLD", "0.40"))
++SIM_THRESHOLD = float(os.getenv("SIM_THRESHOLD", "0.48"))
+ SENTIMENT_MODEL_PATH = os.getenv("SENTIMENT_MODEL_PATH", "models/sentiment_model.joblib")
+ SERVICE_NAME = "realtime-ml-service"
+ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+diff --git a/services/realtime-ml-service/dragonfly_schema.py b/services/realtime-ml-service/dragonfly_schema.py
+index e69de29..e6aaebb 100644
+--- a/services/realtime-ml-service/dragonfly_schema.py
++++ b/services/realtime-ml-service/dragonfly_schema.py
+@@ -0,0 +1,59 @@
++"""
++dragonfly_schema.py ΓÇö Canonical DragonflyDB schema for the Call Intelligence Platform.
++Copied from: environment_setup/dragonfly_deployment/schema/dragonfly_schema.py
++"""
++
++PIPELINE_STEPS = ["ingested", "segmented", "ml_enriched", "intel_routed", "llm_labeled", "indexed"]
++
++
++class TTL:
++    LOCK_DEFAULT = 30
++    LOCK_LONG = 120
++    CENTROIDS = 600
++    EMBEDDING_CACHE = 3600
++    SESSION = 3600
++    RATE_WINDOW = 60
++    REQUEST_DEDUP = 5
++    CALL_STATUS = 86400
++    CALL_SEGMENTS = 7200
++    LABEL_CACHE = 43200
++    SIMILARITY_RESULT = 7200
++    LLM_RESULT_CACHE = 86400
++    CIRCUIT_BREAKER = 300
++    HEALTH_HEARTBEAT = 30
++    TRACE_STEP = 604800
++    TRACE_JOB = 604800
++    TRACE_COMPLETED = 2592000
++    TRACE_ACTIVE = 86400
++    DRIFT_RUN = 604800
++    ALERT_STATE = 2592000
++    METRIC_SAMPLE = 259200
++    AGENT_FEATURES = 86400
++
++
++class Keys:
++    def __init__(self, tenant: str):
++        self.tenant = tenant
++        self.seg = self.Seg(tenant)
++        self.ml = self.Ml(tenant)
++        self.fs = self.Fs(tenant)
++
++    class Seg:
++        def __init__(self, tenant): self.t = tenant
++        def centroids(self): return f"{self.t}:seg:centroids:v1"
++        def call_status(self, id): return f"{self.t}:seg:call:{id}:status"
++        def call_segments(self, id): return f"{self.t}:seg:call:{id}:segments"
++        def processing_lock(self, id): return f"{self.t}:seg:call:{id}:lock"
++        def metric_counter(self, metric): return f"{self.t}:seg:metrics:{metric}"
++
++    class Ml:
++        def __init__(self, tenant): self.t = tenant
++        def centroids(self): return f"{self.t}:ml:centroids:v1"
++        def embedding_cache(self, hash): return f"{self.t}:ml:embed:{hash}"
++        def model_meta(self, name): return f"{self.t}:ml:model:{name}:meta"
++        def cluster_stats(self, id): return f"{self.t}:ml:cluster:{id}:stats"
++
++    class Fs:
++        def __init__(self, tenant): self.t = tenant
++        def centroids(self): return f"{self.t}:fs:centroids:v1"
++        def agent_features(self, id): return f"{self.t}:fs:agent:{id}:features"
+diff --git a/services/search-service/app.py b/services/search-service/app.py
+index b7d46de..8860f6f 100644
+--- a/services/search-service/app.py
++++ b/services/search-service/app.py
+@@ -143,13 +143,14 @@ async def search_calls(req: SearchRequest):  # pylint: disable=too-many-locals,t
+                             chunk_src = inner.get("_source", {})
+                             score = inner.get("_score", 0)
+                             # OpenSearch l2 distance scores: 1 / (1 + dist^2).
+-                            # A threshold of 0.5 is the standard balance for semantic recall.
+-                            if score < 0.5:
++                            # A threshold of 0.48 requires higher semantic alignment
++                            if score < 0.48:
+                                 continue
+ 
+                             matching_chunks.append({
+                                 "start_time": chunk_src.get("start_time"),
+                                 "end_time": chunk_src.get("end_time"),
++                                "text": chunk_src.get("text", ""),
+                                 "score": score
+                             })
+                     else:
+diff --git a/services/search-service/main.py b/services/search-service/main.py
+index 00dd5c6..dfb0b21 100644
+--- a/services/search-service/main.py
++++ b/services/search-service/main.py
+@@ -95,11 +95,15 @@ async def search_calls(req: SearchRequest):  # pylint: disable=too-many-locals,t
+                 "entities": src.get("entities") or [],
+                 "qa_score": src.get("qa_score") or 0,
+                 "frustration_level": src.get("frustration_level") or "Low",
+-                "all_segments": src.get("segments", [])
++                "all_segments": src.get("segments", []),
++                "matching_segments": [],
++                "matching_chunks": []
+             })
+ 
+         parsed_nested = []
+-        for hit in res_nested.get("hits", {}).get("hits", []):
++        hits_list = res_nested.get("hits", {}).get("hits", [])
++        logger.info("CRITICAL DEBUG: len(hits_list) = %d", len(hits_list))
++        for hit in hits_list:
+             src = hit.get("_source", {})
+             matching_segments = []
+             matching_chunks = []
+@@ -107,18 +111,21 @@ async def search_calls(req: SearchRequest):  # pylint: disable=too-many-locals,t
+                 # Collect highlights from all inner_hits sections.
+                 seg_hl_map = {}  # (speaker, start_time) -> richest highlight html
+                 for ih_name, ih_data in hit["inner_hits"].items():
++                    logger.info("PROCESSING INNER HIT: %s", ih_name)
+                     if ih_name == "semantic_chunks":
+                         for inner in ih_data.get("hits", {}).get("hits", []):
+                             chunk_src = inner.get("_source", {})
+                             score = inner.get("_score", 0)
++                            logger.info("CHUNK SCORE: %f", score)
+                             # OpenSearch l2 distance scores range from ~0.3 (terrible) to 1.0 (perfect)
+-                            # A threshold of 0.42 corresponds to a specific cosine similarity
+-                            if score < 0.42:
++                            # A threshold of 0.0 allows everything for debugging
++                            if score < 0.0:
+                                 continue
+ 
+                             matching_chunks.append({
+                                 "start_time": chunk_src.get("start_time"),
+                                 "end_time": chunk_src.get("end_time"),
++                                "text": chunk_src.get("text", ""),
+                                 "score": score
+                             })
+                     else:
+diff --git a/services/search-service/opensearch_client.py b/services/search-service/opensearch_client.py
+index 98da507..ca1e373 100644
+--- a/services/search-service/opensearch_client.py
++++ b/services/search-service/opensearch_client.py
+@@ -572,6 +572,9 @@ class OpenSearchSpeechClient:
+         else:
+             logger.info(f"Nested index '{INDEX_NESTED}' already exists.")
+ 
++    import functools
++
++    @functools.lru_cache(maxsize=1000)
+     def _get_query_embedding(self, text_query: str):
+         if not text_query:
+             return None
+@@ -683,6 +686,8 @@ class OpenSearchSpeechClient:
+ 
+     def _text_term_clause(self, field_text: str, value: str, boost: float = None):
+         """Return a match query clause for a term with optional boost."""
++        if value == "*":
++            return {"match_all": {}}
+         body = {"query": value}
+         if boost is not None:
+             body["boost"] = boost
+@@ -690,6 +695,8 @@ class OpenSearchSpeechClient:
+ 
+     def _text_phrase_clause(self, field_text: str, phrase: str):
+         """Return a match_phrase query clause."""
++        if phrase == "*":
++            return {"match_all": {}}
+         return {"match_phrase": {field_text: phrase}}
+ 
+     def _near_clause(self, field_text: str, left: str, right: str, slop: int = 3):
+@@ -889,7 +896,11 @@ class OpenSearchSpeechClient:
+                 cleaned += ')' * (open_p - close_p)
+             elif close_p > open_p:
+                 cleaned = '(' * (close_p - open_p) + cleaned
+-            text_query = cleaned
++            
++            if cleaned == "*":
++                text_query = ""
++            else:
++                text_query = cleaned
+ 
+         segment_must = []
+         segment_filter = []
+@@ -1033,6 +1044,10 @@ class OpenSearchSpeechClient:
+         must_clauses = []
+         speaker = req.get("speaker")
+         text_query = req.get("text_query")
++        if text_query:
++            cleaned = text_query.strip()
++            if cleaned == "*":
++                text_query = ""
+ 
+         if text_query or speaker:
+             try:
+@@ -1115,27 +1130,35 @@ class OpenSearchSpeechClient:
+         if text_query and not has_operators:
+             vector = self._get_query_embedding(text_query)
+             if vector:
+-                knn_nested_query = {
+-                    "nested": {
+-                        "path": "chunks",
+-                        "query": {
+-                            "knn": {"chunks.embedding": {"vector": vector, "k": 50}}
+-                        },
+-                        "inner_hits": {
+-                            "name": "semantic_chunks",
+-                            "size": 3
++                # Only add k-NN nested query if the flat index has a chunks mapping
++                try:
++                    flat_mapping = self.client.indices.get_mapping(index=INDEX_FLAT)
++                    has_chunks = "chunks" in flat_mapping.get(INDEX_FLAT, {}).get("mappings", {}).get("properties", {})
++                except Exception:
++                    has_chunks = False
++
++                if has_chunks:
++                    knn_nested_query = {
++                        "nested": {
++                            "path": "chunks",
++                            "query": {
++                                "knn": {"chunks.embedding": {"vector": vector, "k": 50}}
++                            },
++                            "inner_hits": {
++                                "name": "semantic_chunks",
++                                "size": 3
++                            }
+                         }
+                     }
+-                }
+-                final_query = {
+-                    "bool": {
+-                        "should": [
+-                            knn_nested_query,
+-                            {"bool": {**bool_query, "boost": 3.0}} # Boost phrase match even more
+-                        ],
+-                        "minimum_should_match": 1
++                    final_query = {
++                        "bool": {
++                            "should": [
++                                knn_nested_query,
++                                {"bool": {**bool_query, "boost": 3.0}}
++                            ],
++                            "minimum_should_match": 1
++                        }
+                     }
+-                }
+ 
+         query = {
+             "size": req.get("size", 100),
+@@ -1192,6 +1215,10 @@ class OpenSearchSpeechClient:
+         should_clauses = []
+         speaker = req.get("speaker")
+         text_query = req.get("text_query")
++        if text_query:
++            cleaned = text_query.strip()
++            if cleaned == "*":
++                text_query = ""
+ 
+         if text_query or speaker:
+             try:
+diff --git a/services/segmentation-service/Dockerfile b/services/segmentation-service/Dockerfile
+index e84ef15..e0bed6a 100644
+--- a/services/segmentation-service/Dockerfile
++++ b/services/segmentation-service/Dockerfile
+@@ -6,9 +6,9 @@ COPY services/segmentation-service/requirements.txt .
+ RUN pip install --upgrade pip setuptools wheel
+ RUN pip install --no-cache-dir -r requirements.txt 
+ 
+-# Copy the consumer script and NLP pipeline
+-COPY services/segmentation-service/consumer.py . 
+-COPY services/segmentation-service/enrichment.py .
++# Copy the entire service directory
++COPY services/segmentation-service/ .
++
+ # Schema is managed by dragonfly_schema_step ΓÇö not owned by this service.
+ # Build context must be the project root: podman build -f services/segmentation-service/Dockerfile .
+ COPY environment_setup/dragonfly_deployment/schema/segmentation-service_dragonfly_schema.py /app/dragonfly_schema.py
+diff --git a/services/segmentation-service/dragonfly_schema.py b/services/segmentation-service/dragonfly_schema.py
+index e69de29..e6aaebb 100644
+--- a/services/segmentation-service/dragonfly_schema.py
++++ b/services/segmentation-service/dragonfly_schema.py
+@@ -0,0 +1,59 @@
++"""
++dragonfly_schema.py ΓÇö Canonical DragonflyDB schema for the Call Intelligence Platform.
++Copied from: environment_setup/dragonfly_deployment/schema/dragonfly_schema.py
++"""
++
++PIPELINE_STEPS = ["ingested", "segmented", "ml_enriched", "intel_routed", "llm_labeled", "indexed"]
++
++
++class TTL:
++    LOCK_DEFAULT = 30
++    LOCK_LONG = 120
++    CENTROIDS = 600
++    EMBEDDING_CACHE = 3600
++    SESSION = 3600
++    RATE_WINDOW = 60
++    REQUEST_DEDUP = 5
++    CALL_STATUS = 86400
++    CALL_SEGMENTS = 7200
++    LABEL_CACHE = 43200
++    SIMILARITY_RESULT = 7200
++    LLM_RESULT_CACHE = 86400
++    CIRCUIT_BREAKER = 300
++    HEALTH_HEARTBEAT = 30
++    TRACE_STEP = 604800
++    TRACE_JOB = 604800
++    TRACE_COMPLETED = 2592000
++    TRACE_ACTIVE = 86400
++    DRIFT_RUN = 604800
++    ALERT_STATE = 2592000
++    METRIC_SAMPLE = 259200
++    AGENT_FEATURES = 86400
++
++
++class Keys:
++    def __init__(self, tenant: str):
++        self.tenant = tenant
++        self.seg = self.Seg(tenant)
++        self.ml = self.Ml(tenant)
++        self.fs = self.Fs(tenant)
++
++    class Seg:
++        def __init__(self, tenant): self.t = tenant
++        def centroids(self): return f"{self.t}:seg:centroids:v1"
++        def call_status(self, id): return f"{self.t}:seg:call:{id}:status"
++        def call_segments(self, id): return f"{self.t}:seg:call:{id}:segments"
++        def processing_lock(self, id): return f"{self.t}:seg:call:{id}:lock"
++        def metric_counter(self, metric): return f"{self.t}:seg:metrics:{metric}"
++
++    class Ml:
++        def __init__(self, tenant): self.t = tenant
++        def centroids(self): return f"{self.t}:ml:centroids:v1"
++        def embedding_cache(self, hash): return f"{self.t}:ml:embed:{hash}"
++        def model_meta(self, name): return f"{self.t}:ml:model:{name}:meta"
++        def cluster_stats(self, id): return f"{self.t}:ml:cluster:{id}:stats"
++
++    class Fs:
++        def __init__(self, tenant): self.t = tenant
++        def centroids(self): return f"{self.t}:fs:centroids:v1"
++        def agent_features(self, id): return f"{self.t}:fs:agent:{id}:features"

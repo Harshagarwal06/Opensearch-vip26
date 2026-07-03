@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "Enterprise Multi-Service Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "API Gateway Health",
+      "request": {
+        "method": "GET",
+        "url": "{{api_gateway_url}}/gateway/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql('ok');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feature Store Health",
+      "request": {
+        "method": "GET",
+        "url": "{{feature_store_url}}/feature-store/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql('ok');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Intelligence Service Health",
+      "request": {
+        "method": "GET",
+        "url": "{{intelligence_service_url}}/intelligence/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql('ok');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "LLM Service Health",
+      "request": {
+        "method": "GET",
+        "url": "{{llm_service_url}}/llm/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql('ok');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics Monitoring Service Health",
+      "request": {
+        "method": "GET",
+        "url": "{{analytics_monitoring_service_url}}/analytics/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql('ok');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingestion Service Health",
+      "request": {
+        "method": "GET",
+        "url": "{{ingestion_service_url}}/ingestion/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql('ok');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Realtime ML Service Health",
+      "request": {
+        "method": "GET",
+        "url": "{{realtime_ml_service_url}}/realtime-ml/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql('ok');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Segmentation Service Health",
+      "request": {
+        "method": "GET",
+        "url": "{{segmentation_service_url}}/segmentation/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql('ok');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Segmentation Async Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"features\":[25,50000,3]}"
+        },
+        "url": "{{segmentation_service_url}}/segmentation/segment/async"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('created',()=>pm.response.to.have.status(200));",
+              "pm.environment.set('job_id', pm.response.json().job_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Segmentation Job Status",
+      "request": {
+        "method": "GET",
+        "url": "{{segmentation_service_url}}/segmentation/jobs/{{job_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status ok',()=>pm.response.to.have.status(200));",
+              "pm.expect(['QUEUED','PROCESSING','COMPLETED','FAILED','UNKNOWN']).to.include(pm.response.json().dragonflag);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

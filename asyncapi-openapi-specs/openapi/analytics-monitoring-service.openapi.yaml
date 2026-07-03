@@ -1,0 +1,105 @@
+openapi: 3.1.0
+info:
+  title: analytics-monitoring-service API
+  version: 1.0.0
+  description: Drift detection, alerts, and retraining trigger APIs.
+servers:
+  - url: http://localhost:8020
+paths:
+  /drift/run:
+    post:
+      summary: Run drift checks
+      operationId: runDrift
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriftRunRequest'
+      responses:
+        '200':
+          description: Drift results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  embedding_drift: {type: number}
+                  cluster_drift: {type: number}
+                  trigger_retraining: {type: boolean}
+  /alerts/run:
+    post:
+      summary: Run alert checks
+      operationId: runAlerts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriftRunRequest'
+      responses:
+        '200':
+          description: Alert ratios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unknown_spike_ratio: {type: number}
+                  negative_spike_ratio: {type: number}
+  /retraining/trigger:
+    post:
+      summary: Accept a retraining trigger payload
+      operationId: triggerRetraining
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Trigger accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+                  payload: {}
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+components:
+  schemas:
+    DriftRunRequest:
+      type: object
+      properties:
+        baseline_mean:
+          type: array
+          items: {type: number}
+        current_vectors:
+          type: array
+          items:
+            type: array
+            items: {type: number}
+        baseline_cluster_dist:
+          type: array
+          items: {type: number}
+        current_cluster_ids:
+          type: array
+          items: {type: integer}
+        sentiments:
+          type: array
+          items: {type: string}
+      additionalProperties: false

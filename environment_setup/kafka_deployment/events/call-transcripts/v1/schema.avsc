@@ -1,0 +1,61 @@
+{
+  "type": "record",
+  "name": "CallTranscriptEvent",
+  "namespace": "com.verint.events",
+  "doc": "Raw call transcript payload consumed by the segmentation pipeline.",
+  "fields": [
+    {
+      "name": "call_id",
+      "type": ["null", "string"],
+      "default": null
+    },
+    {
+      "name": "metadata",
+      "type": [
+        "null",
+        {
+          "type": "record",
+          "name": "CallTranscriptMetadata",
+          "fields": [
+            {"name": "ContactID", "type": ["null", "string"], "default": null},
+            {"name": "tenant",    "type": ["null", "string"], "default": null},
+            {"name": "source",    "type": ["null", "string"], "default": null}
+          ]
+        }
+      ],
+      "default": null
+    },
+    {
+      "name": "plainTextTime",
+      "type": {
+        "type": "record",
+        "name": "PlainTextTime",
+        "fields": [
+          {
+            "name": "verbatims",
+            "type": {
+              "type": "array",
+              "items": {
+                "type": "record",
+                "name": "Verbatim",
+                "fields": [
+                  {
+                    "name": "sp",
+                    "type": {
+                      "type": "enum",
+                      "name": "Speaker",
+                      "symbols": ["Customer", "Agent", "System"]
+                    }
+                  },
+                  {"name": "w", "type": "string"},
+                  {"name": "s", "type": ["null", "double"], "default": null},
+                  {"name": "e", "type": ["null", "double"], "default": null}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

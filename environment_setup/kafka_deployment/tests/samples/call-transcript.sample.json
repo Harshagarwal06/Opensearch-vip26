@@ -1,0 +1,37 @@
+{
+  "_comment": "V1 CallTranscriptEvent — matches events/call-transcripts/v1/schema.avsc (namespace: com.verint.events)",
+  "call_id": "2026060503221628300693689985500100",
+  "metadata": {
+    "ContactID": "855001006936899",
+    "tenant": "tenantA",
+    "source": "upload-api"
+  },
+  "plainTextTime": {
+    "verbatims": [
+      {
+        "sp": "Customer",
+        "w": "CLAIM THIS IS KELLY",
+        "s": 70.0,
+        "e": 1090.0
+      },
+      {
+        "sp": "Agent",
+        "w": "HEY KELLY",
+        "s": 2230.0,
+        "e": 2690.0
+      },
+      {
+        "sp": "Customer",
+        "w": "I need help with my account",
+        "s": 3000.0,
+        "e": 5200.0
+      },
+      {
+        "sp": "Agent",
+        "w": "Sure, let me pull that up for you",
+        "s": 5800.0,
+        "e": 7100.0
+      }
+    ]
+  }
+}

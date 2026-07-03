@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verint Speech Search Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --v-blue: #005696;
+            /* Slightly darker shade of blue */
+            --v-light-blue: #00a4e4;
+            --v-dark-blue: #003e6d;
+            /* Darker dark blue */
+            --v-bg: #ffffff;
+            --v-bg-light: #f2f4f7;
+            --v-border: #d0d2d3;
+            --v-text: #333333;
+            --v-text-muted: #666666;
+            --v-hover: #e6f0f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Open Sans', Arial, sans-serif;
+            background-color: var(--v-bg);
+            color: var(--v-text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            letter-spacing: 0.2px;
+        }
+
+        /* Top Header */
+        header {
+            display: flex;
+            height: 86px;
+        }
+
+        .logo-section {
+            width: 290px;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Arial', sans-serif;
+            flex-shrink: 0;
+            border-right: 1px solid white;
+        }
+
+        .v-logo-top {
+            background: #b1d4f4;
+            color: #0060a8;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding-left: 35px;
+        }
+
+        .v-logo-bottom {
+            background: #0078d7;
+            color: white;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding-left: 15px;
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: 0px;
+            text-transform: uppercase;
+        }
+
+        .v-logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            background: transparent;
+        }
+
+        .nav-tabs-top {
+            height: 30px;
+            background: #f0f0f0;
+        }
+
+        .nav-tabs-bottom {
+            height: 56px;
+            background: #999999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-left: 15px;
+            gap: 2px;
+        }
+
+        .main-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .main-tab {
+            font-size: 12px;
+            font-weight: 700;
+            color: #111111;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .main-tab.active {
+            color: white;
+            font-weight: 800;
+        }
+
+        .main-tab-sep {
+            color: #cccccc;
+            font-size: 11px;
+        }
+
+        .sub-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: #444444;
+        }
+
+        .sub-tab {
+            cursor: pointer;
+        }
+
+        .sub-tab.active {
+            color: white;
+            font-weight: 700;
+        }
+
+        .sub-tab-sep {
+            color: #b0b0b0;
+            font-size: 11px;
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            background: var(--v-bg-light);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 60px;
+            background: #ffffff;
+            border-right: 1px solid var(--v-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 15px;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .sidebar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            color: var(--v-text-muted);
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            color: var(--v-blue);
+        }
+
+        .sidebar-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 4px;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-label {
+            font-size: 10px;
+            text-align: center;
+        }
+
+        /* Expandable Filters Panel */
+        .filters-panel {
+            width: 0;
+            background: #ffffff;
+            border-right: 1px solid var(--v-border);
+            overflow-y: auto;
+            transition: width 0.3s;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filters-panel.open {
+            width: 250px;
+        }
+
+        .panel-header {
+            padding: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--v-border);
+            color: var(--v-text);
+        }
+
+        .accordion {
+            border-bottom: 1px solid var(--v-border);
+        }
+
+        .accordion-header {
+            padding: 10px 15px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-header:hover {
+            background: var(--v-hover);
+        }
+
+        .accordion-content {
+            padding: 10px 15px;
+            font-size: 12px;
+            display: none;
+            background: #fff;
+        }
+
+        .accordion.open .accordion-content {
+            display: block;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 400;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+            color: var(--v-text-muted);
+        }
+
+        /* Search Bar */
+        .search-container {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid var(--v-border);
+            border-radius: 4px;
+            padding: 5px;
+            margin-bottom: 15px;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: visible;
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .operators-btn {
+            background: #f0f0f0;
+            border: 1px solid var(--v-border);
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .operators-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-ingest:hover {
+            background: #27ae60;
+        }
+
+        /* Autocomplete UI */
+        .autocomplete-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border: 1px solid var(--v-border);
+            border-radius: 2px;
+            margin-top: 4px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .autocomplete-item {
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f1f1;
+            font-size: 13px;
+        }
+
+        .autocomplete-item:hover {
+            background: var(--v-bg-light);
+        }
+
+        .autocomplete-term {
+            font-weight: 600;
+            color: var(--v-text);
+        }
+
+        .autocomplete-meta {
+            font-size: 11px;
+            color: var(--v-text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pct-bar {
+            width: 40px;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .pct-fill {
+            height: 100%;
+            background: var(--v-light-blue);
+        }
+
+        .pct-fill {
+            height: 100%;
+            background: var(--v-blue);
+        }
+
+        .operators-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 5px;
+            background: white;
+            border: 1px solid var(--v-border);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            z-index: 100;
+            display: none;
+            width: 200px;
+        }
+
+        .operator-item {
+            padding: 8px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .operator-item:hover {
+            background: var(--v-hover);
+            color: var(--v-blue);
+        }
+
+        /* Results Table */
+        .results-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--v-blue);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .v-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border: 1px solid var(--v-border);
+            font-size: 12px;
+        }
+
+        .v-table th {
+            background: #e9ecef;
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 2px solid var(--v-border);
+            border-right: 1px solid var(--v-border);
+            font-weight: 600;
+            color: var(--v-text-muted);
+        }
+
+        .v-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--v-border);
+            border-right: 1px solid var(--v-border);
+            cursor: pointer;
+        }
+
+        .v-table tr:hover {
+            background: var(--v-hover);
+        }
+
+        .v-table tr.selected {
+            background: #d4e6f1;
+        }
+
+        /* Transcript Area */
+        .transcript-area {
+            margin-top: 20px;
+            background: white;
+            border: 1px solid var(--v-border);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            display: none;
+            max-height: 400px;
+            /* Compact height */
+        }
+
+        .transcript-header {
+            background: #e9ecef;
+            padding: 8px 15px;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--v-border);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .transcript-body {
+            padding: 10px;
+            overflow-y: auto;
+            flex: 1;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .segment-row {
+            display: flex;
+            gap: 15px;
+            padding: 5px 10px;
+            border-bottom: 1px dotted #eee;
+            font-size: 13px;
+        }
+
+        .segment-row:hover {
+            background: #f9fbfc;
+        }
+
+        .seg-meta {
+            min-width: 140px;
+            color: #666;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .seg-speaker {
+            font-weight: bold;
+            text-transform: capitalize;
+            font-size: 12px;
+        }
+
+        .agent-text {
+            color: var(--v-blue);
+        }
+
+        .customer-text {
+            color: #2e7d32;
+        }
+
+        .seg-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .transcript-header-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            padding: 15px;
+            background: #fff;
+            border-bottom: 1px solid var(--v-border);
+            font-size: 12px;
+        }
+
+        .header-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-stat label {
+            font-weight: bold;
+            color: var(--v-text-muted);
+            text-transform: uppercase;
+            font-size: 9px;
+            margin-bottom: 2px;
+        }
+
+        .header-stat span {
+            color: #1a202c;
+            font-weight: 600;
+        }
+
+        .inner-hit-match {
+            border: 1px solid #f59e0b;
+            background: #fef3c7;
+        }
+
+        mark.highlight {
+            background: #ff5722;
+            color: white;
+            padding: 0 4px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            width: 500px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--v-border);
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            font-size: 18px;
+            color: #999;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--v-border);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .btn-primary {
+            background: var(--v-blue);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-primary:hover {
+            background: var(--v-dark-blue);
+        }
+
+        .filter-chip {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            background: #e9ecef;
+            color: var(--v-text);
+            padding: 0 8px 0 10px;
+            font-size: 11px;
+            font-weight: normal;
+            margin: 4px 16px 4px 4px;
+            border: 1px solid var(--v-border);
+            border-right: none;
+            border-radius: 2px 0 0 2px;
+            height: 24px;
+            box-sizing: border-box;
+        }
+
+        .filter-chip::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            right: -12px;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            border-left: 12px solid var(--v-border);
+        }
+
+        .filter-chip::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -11px;
+            border-top: 11px solid transparent;
+            border-bottom: 11px solid transparent;
+            border-left: 11px solid #e9ecef;
+        }
+
+        .filter-chip .close-btn {
+            cursor: pointer;
+            margin-left: 8px;
+            color: #999;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .filter-chip .close-btn:hover {
+            color: #333;
+        }
+
+        .filter-chip .chip-text {
+            display: inline-flex;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo-section">
+            <div class="v-logo-top">
+                <span class="v-logo-text">VERINT</span>
+            </div>
+            <div class="v-logo-bottom">
+                Speech Analytics
+            </div>
+        </div>
+        <div class="nav-tabs">
+            <div class="nav-tabs-top"></div>
+            <div class="nav-tabs-bottom">
+                <div class="main-tabs">
+                    <div class="main-tab">DISCOVER</div>
+                    <div class="main-tab-sep">|</div>
+                    <div class="main-tab active">ANALYZE</div>
+                    <div class="main-tab-sep">|</div>
+                    <div class="main-tab">REPORTS</div>
+                    <div class="main-tab-sep">|</div>
+                    <div class="main-tab">DESIGN</div>
+                </div>
+                <div class="sub-tabs">
+                    <div class="sub-tab">Categories</div>
+                    <div class="sub-tab-sep">&bull;</div>
+                    <div class="sub-tab">Context</div>
+                    <div class="sub-tab-sep">&bull;</div>
+                    <div class="sub-tab">Charts</div>
+                    <div class="sub-tab-sep">&bull;</div>
+                    <div class="sub-tab">Root Cause</div>
+                    <div class="sub-tab-sep">&bull;</div>
+                    <div class="sub-tab active">Interactions</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <div class="sidebar">
+            <div class="sidebar-item" onclick="openModal('ingestion-modal')">
+                <div class="sidebar-icon">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                </div>
+                <div class="sidebar-label">Ingestion</div>
+            </div>
+            <div class="sidebar-item" id="btn-filters" onclick="toggleFiltersPanel()">
+                <div class="sidebar-icon">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+                        </path>
+                    </svg>
+                </div>
+                <div class="sidebar-label">Filters</div>
+            </div>
+            <div class="sidebar-item" onclick="resetDatabase()" style="margin-top: auto; color: #e74c3c;">
+                <div class="sidebar-icon">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                        </path>
+                    </svg>
+                </div>
+                <div class="sidebar-label">Reset DB</div>
+            </div>
+        </div>
+
+        <div class="filters-panel" id="filters-panel">
+            <div class="panel-header">My Data</div>
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Employees <span class="arrow">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="form-group">
+                        <label>Agent Name</label>
+                        <input type="text" id="filter-agent-id" class="form-control" placeholder="Enter Agent Name">
+                    </div>
+                    <div class="form-group">
+                        <label>ANI</label>
+                        <input type="text" id="filter-ani" class="form-control" placeholder="Enter ANI">
+                    </div>
+                    <div class="form-group">
+                        <label>DNIS</label>
+                        <input type="text" id="filter-dnis" class="form-control" placeholder="Enter DNIS">
+                    </div>
+                    <button class="btn-primary" style="width:100%"
+                        onclick="applyMultipleFilters([{id:'filter-agent-id', field:'agent_ids', operator:'='}, {id:'filter-ani', field:'ani', operator:'='}, {id:'filter-dnis', field:'dnis', operator:'='}])">Apply</button>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Date <span class="arrow">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="form-group">
+                        <label>Date After</label>
+                        <input type="date" id="filter-date-after" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Date Before</label>
+                        <input type="date" id="filter-date-before" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Date From</label>
+                        <input type="date" id="filter-date-from" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Date To</label>
+                        <input type="date" id="filter-date-to" class="form-control">
+                    </div>
+                    <button class="btn-primary" style="width:100%"
+                        onclick="applyMultipleFilters([{id:'filter-date-after', field:'date', operator:'>'}, {id:'filter-date-before', field:'date', operator:'<'}, {id:'filter-date-from', field:'date', operator:'>='}, {id:'filter-date-to', field:'date', operator:'<='}])">Apply</button>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Interactions <span class="arrow">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="form-group">
+                        <label>Contact ID</label>
+                        <input type="text" id="filter-call-id" class="form-control" placeholder="Enter Contact ID">
+                    </div>
+                    <div class="form-group">
+                        <label>Duration >= (sec)</label>
+                        <input type="number" id="filter-duration" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Direction</label>
+                        <select id="filter-direction" class="form-control">
+                            <option value="">Any</option>
+                            <option value="Inbound">Inbound</option>
+                            <option value="Outbound">Outbound</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Holds >=</label>
+                        <input type="number" id="filter-holds" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Transfers >=</label>
+                        <input type="number" id="filter-transfers" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Total Hold Time >= (sec)</label>
+                        <input type="number" id="filter-hold-time" class="form-control">
+                    </div>
+                    <button class="btn-primary" style="width:100%"
+                        onclick="applyMultipleFilters([{id:'filter-call-id', field:'contact_ids', operator:'='}, {id:'filter-duration', field:'duration', operator:'>='}, {id:'filter-direction', field:'direction', operator:'='}, {id:'filter-holds', field:'number_of_holds', operator:'>='}, {id:'filter-transfers', field:'number_of_transfers', operator:'>='}, {id:'filter-hold-time', field:'total_hold_time', operator:'>='}])">Apply</button>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Interaction Dynamics <span class="arrow">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="form-group">
+                        <label>Total Silence >= (sec)</label>
+                        <input type="number" id="filter-silence" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Agent Talk Time >= (sec)</label>
+                        <input type="number" id="filter-agent-talk" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Customer Talk Time >= (sec)</label>
+                        <input type="number" id="filter-cust-talk" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Sentiment</label>
+                        <select id="filter-sentiment" class="form-control">
+                            <option value="">Any</option>
+                            <option value="Positive">Positive</option>
+                            <option value="Negative">Negative</option>
+                            <option value="Neutral">Neutral</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Topic</label>
+                        <select id="filter-topic" class="form-control">
+                            <option value="">Any</option>
+                            <option value="Technical Support">Technical Support</option>
+                            <option value="Billing">Billing</option>
+                            <option value="Account">Account</option>
+                            <option value="Service">Service</option>
+                            <option value="Subscription">Subscription</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Intent</label>
+                        <select id="filter-intent" class="form-control">
+                            <option value="">Any</option>
+                            <option value="Escalation">Escalation</option>
+                            <option value="Billing Issue">Billing Issue</option>
+                            <option value="Account">Account</option>
+                            <option value="Technical Issue">Technical Issue</option>
+                            <option value="Information Request">Information Request</option>
+                            <option value="Service Request">Service Request</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Frustration Level</label>
+                        <select id="filter-frust" class="form-control">
+                            <option value="">Any</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>QA Score >= (%)</label>
+                        <input type="number" id="filter-qa" class="form-control">
+                    </div>
+                    <button class="btn-primary" style="width:100%"
+                        onclick="applyMultipleFilters([{id:'filter-silence', field:'silence_time', operator:'>='}, {id:'filter-agent-talk', field:'total_agent_talk_time', operator:'>='}, {id:'filter-cust-talk', field:'total_customer_talk_time', operator:'>='}, {id:'filter-sentiment', field:'sentiment', operator:'='}, {id:'filter-topic', field:'topic', operator:'='}, {id:'filter-intent', field:'intent', operator:'='}, {id:'filter-frust', field:'frustration', operator:'='}, {id:'filter-qa', field:'qa_score', operator:'>='}])">Apply</button>
+                </div>
+            </div>
+
+
+            <div class="accordion">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    Speaker <span class="arrow">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <div class="form-group">
+                        <label>Speaker</label>
+                        <select id="filter-speaker" class="form-control">
+                            <option value="">Any</option>
+                            <option value="agent">Agent</option>
+                            <option value="customer">Customer</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" style="width:100%"
+                        onclick="document.getElementById('search-speaker').value = document.getElementById('filter-speaker').value; triggerSearch();">Apply</button>
+                </div>
+            </div>
+
+            <div style="padding: 15px;">
+                <input type="hidden" id="filter-expression" value="">
+                <input type="hidden" id="search-speaker" value="">
+            </div>
+        </div>
+
+        <div class="content-area">
+            <h1 class="page-title">ANALYZE INTERACTIONS</h1>
+
+            <div class="search-container" style="position: relative;">
+                <div class="autocomplete-container" style="flex: 1; position: relative;">
+                    <input type="text" class="search-input" id="search-text"
+                        style="width: 100%; box-sizing: border-box;" placeholder="Search Interactions..."
+                        oninput="handleSearchInput(event)">
+                    <div id="autocomplete-dropdown" class="autocomplete-dropdown"></div>
+                </div>
+                <div style="position: relative;">
+                    <button class="operators-btn" onclick="toggleOperators()">
+                        Operators <span style="font-size:8px;">▼</span>
+                    </button>
+                    <div class="operators-dropdown" id="operators-dropdown">
+                        <div class="operator-item" onclick="insertOperator('AND')">AND</div>
+                        <div class="operator-item" onclick="insertOperator('OR')">OR</div>
+                        <div class="operator-item" onclick="insertOperator('-term')">NOT (-term)</div>
+                        <div class="operator-item" onclick="insertOperator('&quot;phrase&quot;')">Exact Phrase ("")
+                        </div>
+                        <div class="operator-item" onclick="insertOperator('NEAR')">NEAR</div>
+                        <div class="operator-item" onclick="insertOperator('A:term')">Agent says (A:term)</div>
+                        <div class="operator-item" onclick="insertOperator('C:term')">Customer says (C:term)</div>
+                        <div class="operator-item" onclick="insertOperator('+term')">Must Include (+term)</div>
+                        <div class="operator-item" onclick="insertOperator('[START]term')">Start of Call ([START]term)
+                        </div>
+                        <div class="operator-item" onclick="insertOperator('[START:60]term')">Start Custom Words
+                            ([START:60]term)</div>
+                        <div class="operator-item" onclick="insertOperator('[END]term')">End of Call ([END]term)</div>
+                        <div class="operator-item" onclick="insertOperator('[END:60]term')">End Custom Words
+                            ([END:60]term)</div>
+                        <div class="operator-item" onclick="insertOperator('term NOTIN &quot;phrase&quot;')">NOTIN (term
+                            NOTIN "phrase")</div>
+                    </div>
+                </div>
+                <button class="btn-primary" style="margin-left:10px;" onclick="triggerSearch()" title="Search">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 10px; margin-bottom: 10px;">
+                <div id="active-filters" style="flex: 1;"></div>
+                <button
+                    style="margin-left: 15px; display: flex; align-items: center; gap: 5px; color: var(--v-blue); background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap;"
+                    onclick="clearAllFiltersAndSearch()" title="Reset all filters and clear search text">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                        </path>
+                    </svg>
+                    Reset Filters and Search
+                </button>
+            </div>
+            <div id="search-error" style="color: #d32f2f; font-size: 12px; margin-top: 4px; display: none;"></div>
+            <div id="ingestion-status"
+                style="color: #2e7d32; font-size: 13px; margin-top: 4px; display: none; font-weight: bold; background: #e8f5e9; padding: 8px; border-radius: 4px; border-left: 4px solid #2e7d32; margin-bottom: 10px;">
+            </div>
+
+            <div style="display: flex; align-items: center; margin-bottom: 15px; margin-top: 15px;">
+                <div
+                    style="font-size: 13px; font-weight: bold; color: var(--v-blue); white-space: nowrap; margin-right: 15px;">
+                    SEARCH RESULTS - Found <span id="results-count-label">0</span> interactions</div>
+                <div style="flex: 1; height: 1px; background: var(--v-blue);"></div>
+                <div style="margin-left: 15px; color: var(--v-blue); cursor: pointer;">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+
+            <div style="display: flex; flex: 1; gap: 20px; min-height: 0; overflow: hidden;">
+                <div style="flex: 1; overflow: auto; display: flex; flex-direction: column;">
+                    <table class="v-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%">Contact IDs</th>
+                                <th style="width: 15%">Intent</th>
+                                <th style="width: 15%">Sentiment</th>
+                                <th style="width: 15%">Agent Name</th>
+                                <th style="width: 15%">Start Time</th>
+                                <th style="width: 10%">Duration</th>
+                                <th style="width: 10%">Direction</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nested-results">
+                            <tr>
+                                <td colspan="7" style="text-align:center; padding: 20px;">No searches performed.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="transcript-area" id="transcript-area"
+                    style="display:none; width: 450px; margin-top: 0; max-height: none; flex-shrink: 0;">
+                    <div class="transcript-header"
+                        style="display:flex; justify-content:space-between; align-items:center;">
+                        <span id="ts-header-title" style="font-weight:bold;">INTERACTION</span>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span id="match-nav-container"
+                                style="display:none; align-items: center; gap: 5px; font-size: 11px;">
+                                <span id="match-count" style="font-weight:bold;">0/0</span>
+                                <button onclick="navMatch(-1)"
+                                    style="cursor:pointer; border:1px solid #ccc; background:#fff; border-radius:2px; padding:2px 6px;"
+                                    title="Previous Match">▲</button>
+                                <button onclick="navMatch(1)"
+                                    style="cursor:pointer; border:1px solid #ccc; background:#fff; border-radius:2px; padding:2px 6px;"
+                                    title="Next Match">▼</button>
+                            </span>
+                            <span style="cursor:pointer; font-weight:bold;"
+                                onclick="document.getElementById('transcript-area').style.display='none'">✖</span>
+                        </div>
+                    </div>
+                    <div class="transcript-body" id="transcript-body">
+                        <!-- Bubbles here -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal for Ingestion -->
+    <div class="modal-overlay" id="ingestion-modal">
+        <div class="modal">
+            <div class="modal-header">
+                Ingestion Pipeline
+                <span class="modal-close" onclick="closeModal('ingestion-modal')">✖</span>
+            </div>
+            <div class="modal-body">
+                <form id="upload-form" onsubmit="handleFileUpload(event)">
+                    <div class="form-group">
+                        <label>Transcript (.txt/.json) or Audio (.wav)</label>
+                        <input type="file" id="upload-file" class="form-control" required multiple>
+                    </div>
+                    <div class="form-group">
+                        <label>Transcription Engine</label>
+                        <select id="wav-transcription-provider" class="form-control">
+                            <option value="assemblyai">AssemblyAI</option>
+                            <option value="whisper_api">Whisper API</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Diarization Engine (Whisper only)</label>
+                        <select id="wav-diarization-provider" class="form-control">
+                            <option value="none">None</option>
+                            <option value="pyannote_hf">pyannote via HF</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary" id="upload-btn" style="width:100%">Ingest File</button>
+                </form>
+
+                <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--v-light-gray);">
+
+                <div style="text-align:center;">
+                    <h4 style="margin-top:0; margin-bottom:10px; font-weight:bold;">Database Management</h4>
+                    <button class="btn-primary" style="background:#27ae60; width:100%; margin-bottom:10px;"
+                        onclick="seedDatabase()">Seed Sample Calls (ML Pipeline)</button>
+                    <button class="btn-primary" style="background:#e74c3c; width:100%;" onclick="resetDatabase()">Clear
+                        All Documents & Reset Indexes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // UI Logic
+        function formatDate(dateStr) {
+            if (!dateStr || dateStr === 'N/A' || dateStr === 'null') return '-';
+            return dateStr; // Return raw date string for full accuracy
+        }
+
+        function toggleFiltersPanel() {
+            const panel = document.getElementById('filters-panel');
+            const btn = document.getElementById('btn-filters');
+            if (panel.classList.contains('open')) {
+                panel.classList.remove('open');
+                btn.classList.remove('active');
+            } else {
+                panel.classList.add('open');
+                btn.classList.add('active');
+            }
+        }
+
+        function toggleAccordion(el) {
+            const parent = el.parentElement;
+            parent.classList.toggle('open');
+        }
+
+        function toggleOperators() {
+            const dp = document.getElementById('operators-dropdown');
+            dp.style.display = dp.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function insertOperator(op) {
+            const input = document.getElementById('search-text');
+            let prefix = (input.value.length > 0 && !input.value.endsWith(" ")) ? " " : "";
+
+            input.value = input.value + prefix + op + " ";
+
+            let selStart = -1;
+            let selEnd = -1;
+
+            if (op.includes("term")) {
+                selStart = input.value.lastIndexOf("term");
+                selEnd = selStart + 4;
+            } else if (op.includes("phrase")) {
+                selStart = input.value.lastIndexOf("phrase");
+                selEnd = selStart + 6;
+            }
+
+            input.focus();
+            if (selStart !== -1) {
+                input.setSelectionRange(selStart, selEnd);
+            }
+
+            toggleOperators();
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // Global Call Data
+        let currentResults = [];
+
+        // App Logic
+        let activeFilters = [];
+        let pollingInterval;
+        let lastResultCount = 0;
+        let stableCount = 0;
+
+        let pollingExpectedTotal = 0;
+
+        function startPolling(expectedTotal = 0) {
+            if (pollingInterval) return;
+
+            const statusEl = document.getElementById("ingestion-status");
+            statusEl.style.display = 'block';
+            statusEl.innerText = "🔄 Syncing new interactions...";
+
+            pollingExpectedTotal = expectedTotal;
+            lastResultCount = currentResults.length;
+            stableCount = 0;
+
+            pollingInterval = setInterval(async () => {
+                await triggerSearch(true);
+
+                if (pollingExpectedTotal > 0 && currentResults.length >= pollingExpectedTotal) {
+                    stopPolling();
+                    statusEl.innerText = `✅ Sync complete. Total: ${currentResults.length} interactions.`;
+                    return;
+                }
+
+                // If count is same for 20 consecutive polls (60 seconds), stop polling
+                if (currentResults.length === lastResultCount) {
+                    stableCount++;
+                } else {
+                    lastResultCount = currentResults.length;
+                    stableCount = 0;
+                }
+
+                if (stableCount >= 20) {
+                    stopPolling();
+                    statusEl.innerText = `✅ Sync complete. Total: ${currentResults.length} interactions.`;
+                }
+            }, 3000);
+        }
+
+        function stopPolling() {
+            if (pollingInterval) {
+                clearInterval(pollingInterval);
+                pollingInterval = null;
+                // Don't hide immediately to let user see final count
+                setTimeout(() => {
+                    if (!pollingInterval) {
+                        document.getElementById("ingestion-status").style.display = 'none';
+                    }
+                }, 8000);
+            }
+        }
+
+        function applyMultipleFilters(filtersArray) {
+            let changed = false;
+            filtersArray.forEach(f => {
+                const input = document.getElementById(f.id);
+                if (!input) return;
+                const val = input.value;
+                const existingIndex = activeFilters.findIndex(af => af.field === f.field && af.operator === f.operator);
+
+                if (val) {
+                    if (existingIndex !== -1) {
+                        if (activeFilters[existingIndex].value !== val) {
+                            activeFilters[existingIndex].value = val;
+                            changed = true;
+                        }
+                    } else {
+                        activeFilters.push({
+                            field: f.field,
+                            operator: f.operator,
+                            value: val
+                        });
+                        changed = true;
+                    }
+                } else {
+                    if (existingIndex !== -1) {
+                        activeFilters.splice(existingIndex, 1);
+                        changed = true;
+                    }
+                }
+            });
+
+            if (changed) {
+                // Re-label filters to ensure they are consistent A, B, C...
+                activeFilters.forEach((f, i) => {
+                    f.label = String.fromCharCode(65 + i);
+                });
+                renderChips();
+                triggerSearch();
+            }
+        }
+
+        function addFilter(field, operator, value) {
+            if (!value) return;
+            const existingIndex = activeFilters.findIndex(af => af.field === field && af.operator === operator);
+            if (existingIndex !== -1) {
+                activeFilters[existingIndex].value = value;
+            } else {
+                activeFilters.push({ field, operator, value });
+            }
+            // Re-label
+            activeFilters.forEach((f, i) => {
+                f.label = String.fromCharCode(65 + i);
+            });
+            renderChips();
+            triggerSearch();
+        }
+
+        function removeFilter(index) {
+            activeFilters.splice(index, 1);
+            // Re-label
+            activeFilters.forEach((f, i) => {
+                f.label = String.fromCharCode(65 + i);
+            });
+            renderChips();
+            triggerSearch();
+        }
+
+        let activeSearchQuery = "";
+
+        function clearSearchText() {
+            activeSearchQuery = "";
+            renderChips();
+            triggerSearch();
+        }
+
+        function renderChips() {
+            const container = document.getElementById('active-filters');
+            let chipsHtml = activeFilters.map((f, i) =>
+                `<div class="filter-chip" title="${f.field} ${f.operator} ${f.value}">
+                    <span class="chip-text">${f.label}: ${f.field} ${f.operator} ${f.value}</span> 
+                    <span class="close-btn" onclick="removeFilter(${i})">✖</span>
+                </div>`
+            ).join('');
+
+            if (activeSearchQuery) {
+                chipsHtml = `<div class="filter-chip">
+                    <span class="chip-text">
+                        <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        ${activeSearchQuery}
+                    </span> 
+                    <span class="close-btn" onclick="clearSearchText()">✖</span>
+                </div>` + chipsHtml;
+            }
+
+            container.innerHTML = chipsHtml;
+            document.getElementById('filter-expression').value = activeFilters.map(f => f.label).join(' AND ');
+        }
+
+        async function triggerSearch(isPoll = false) {
+            const speaker = document.getElementById("search-speaker").value;
+            const textInput = document.getElementById("search-text").value.trim();
+
+            if (!isPoll) {
+                if (textInput !== "") {
+                    activeSearchQuery = textInput;
+                    document.getElementById("search-text").value = "";
+                }
+                renderChips();
+            }
+
+            const expression = document.getElementById("filter-expression").value.trim();
+
+            let payload = {
+                speaker: speaker || null,
+                text_query: activeSearchQuery || null,
+                filters: activeFilters.map(f => ({
+                    label: f.label,
+                    field: f.field,
+                    operator: f.operator,
+                    value: f.value
+                })),
+                expression: expression || null,
+                bypass_cache: isPoll
+            };
+
+            try {
+                const res = await fetch(`/api/search`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    document.getElementById('search-error').innerText = "Search Error: " + (data.detail || "Unknown error");
+                    document.getElementById('search-error').style.display = 'block';
+                    return;
+                }
+
+                document.getElementById('search-error').style.display = 'none';
+
+                const newResults = data.nested ? data.nested.results : [];
+
+                // Performance Fix: prevent UI refresh/flicker if the data has not changed during a background poll
+                if (isPoll && JSON.stringify(newResults) === JSON.stringify(currentResults)) {
+                    return;
+                }
+
+                currentResults = newResults;
+                const count = currentResults.length;
+                document.getElementById("results-count-label").innerText = count.toLocaleString();
+
+                const tbody = document.getElementById("nested-results");
+
+                // Only hide transcript view for manual searches
+                if (!isPoll) {
+                    document.getElementById('transcript-area').style.display = 'none';
+                }
+
+                if (count === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 20px;">No interactions found.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = currentResults.map((call, idx) => `
+                    <tr onclick="openTranscript(${idx}, this)">
+                        <td style="font-weight: bold; color: var(--v-blue);">${call.call_id}</td>
+                        <td>${call.primary_intent || '-'}</td>
+                        <td style="color: ${call.overall_sentiment === 'Negative' ? '#d32f2f' : (call.overall_sentiment === 'Positive' ? '#2e7d32' : '#000000')}; font-weight: bold;">${call.overall_sentiment || '-'}</td>
+                        <td>${call.agent_ids && call.agent_ids.length > 0 ? call.agent_ids[0] : 'System'}</td>
+                        <td>${formatDate(call.call_date)}</td>
+                        <td>${call.duration_seconds}s</td>
+                        <td>${call.direction || '-'}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error("Search error", e);
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', (event) => {
+            triggerSearch();
+        });
+
+        function openTranscript(idx, trElement) {
+            document.querySelectorAll('.v-table tr').forEach(tr => tr.classList.remove('selected'));
+            trElement.classList.add('selected');
+
+            const call = currentResults[idx];
+            const tArea = document.getElementById('transcript-area');
+            const tBody = document.getElementById('transcript-body');
+
+            // Interaction Dashboard Header
+            document.getElementById('ts-header-title').style.display = 'none';
+
+            tBody.innerHTML = `
+                <div class="transcript-header-grid">
+                    <div class="header-stat"><label>Start Time</label><span>${formatDate(call.call_date)}</span></div>
+                    <div class="header-stat"><label>Agent</label><span>${call.agent_ids && call.agent_ids.length > 0 ? call.agent_ids[0] : 'System'}</span></div>
+                    <div class="header-stat"><label>Intent</label><span>${call.primary_intent || 'Others'}</span></div>
+                    <div class="header-stat"><label>Topic</label><span>${call.primary_topic || 'Others'}</span></div>
+                    <div class="header-stat"><label>Sentiment</label><span style="color: ${call.overall_sentiment === 'Negative' ? '#d32f2f' : '#2e7d32'}">${call.overall_sentiment || 'Neutral'}</span></div>
+                    <div class="header-stat"><label>Satisfaction</label><span>${call.qa_score.toFixed(1)}%</span></div>
+                    <div class="header-stat"><label>Duration</label><span>${call.duration_seconds}s</span></div>
+                    <div class="header-stat"><label>Frustration</label><span>${call.frustration_level || 'Low'}</span></div>
+                    <div class="header-stat"><label>Agent Talk</label><span>${call.total_agent_talk_time}s</span></div>
+                    <div class="header-stat"><label>Customer Talk</label><span>${call.total_customer_talk_time}s</span></div>
+                    <div class="header-stat"><label>Total Talk</label><span>${call.total_agent_talk_time + call.total_customer_talk_time}s</span></div>
+                    <div class="header-stat"><label>Silence</label><span>${call.silence_time}s</span></div>
+                </div>
+            `;
+
+            tBody.innerHTML += call.all_segments.map(seg => {
+                const spk = seg.speaker.toLowerCase();
+                const isAgent = spk === 'agent';
+
+                // HIGHLIGHT LOGIC
+                // 1. Check for keyword matches from OpenSearch
+                const exactMatch = call.matching_segments && call.matching_segments.find(mSeg =>
+                    mSeg.speaker === seg.speaker && Math.abs(mSeg.start_time - seg.start_time) < 0.01
+                );
+
+                // 2. Check for semantic matches from vector search (using overlap and handling ms scale)
+                const chunkMatch = call.matching_chunks && call.matching_chunks.find(mChunk => {
+                    const chunkStart = mChunk.start_time > 1000 ? mChunk.start_time / 1000 : (mChunk.start_time || 0);
+                    const chunkEnd = mChunk.end_time > 1000 ? mChunk.end_time / 1000 : (mChunk.end_time || chunkStart + 0.1);
+                    return seg.start_time <= chunkEnd + 0.01 && seg.end_time >= chunkStart - 0.01;
+                });
+
+                let displayedText = seg.text;
+                let bgStyle = '';
+                let label = '';
+                let matchClass = '';
+
+                if (exactMatch && exactMatch.highlighted_text) {
+                    displayedText = exactMatch.highlighted_text;
+                    bgStyle = 'background-color: #fef3c7; border: 1px solid #f59e0b;'; // Highlight yellow
+                    matchClass = 'transcript-match';
+                } else if (chunkMatch) {
+                    displayedText = `<mark style="background: #dcfce7; color: #166534;">${seg.text}</mark>`; // Semantic green
+                    bgStyle = 'background-color: #f0fdf4; border: 1px solid #22c55e;';
+                    label = '<span style="font-size: 9px; color: #166534; font-weight: bold; margin-left: 5px;">[Semantic Match]</span>';
+                    matchClass = 'transcript-match';
+                }
+
+                return `
+                    <div class="segment-row ${matchClass}" style="${bgStyle}">
+                        <div class="seg-meta">
+                            <span class="seg-speaker ${isAgent ? 'agent-text' : 'customer-text'}">${seg.speaker} ${label}</span>
+                            <span>${seg.start_time}s - ${seg.end_time}s</span>
+                        </div>
+                        <div class="seg-text">${displayedText}</div>
+                    </div>
+                `;
+            }).join('');
+
+            tBody.innerHTML += '<div style="clear:both; margin-bottom: 20px;"></div>';
+            tArea.style.display = 'flex';
+
+            setTimeout(() => {
+                if (typeof updateMatchNav === 'function') updateMatchNav();
+            }, 50);
+        }
+
+        let currentMatchIndex = -1;
+        let matchElements = [];
+
+        function updateMatchNav() {
+            const container = document.getElementById('match-nav-container');
+            matchElements = document.querySelectorAll('#transcript-body .transcript-match');
+
+            if (matchElements.length > 0) {
+                container.style.display = 'flex';
+                currentMatchIndex = 0;
+                updateMatchDisplay();
+                scrollToMatch();
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function updateMatchDisplay() {
+            const countSpan = document.getElementById('match-count');
+            countSpan.innerText = `${currentMatchIndex + 1}/${matchElements.length}`;
+
+            matchElements.forEach((el, idx) => {
+                if (idx === currentMatchIndex) {
+                    el.style.boxShadow = 'inset 0 0 0 2px var(--v-blue)';
+                } else {
+                    el.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        function scrollToMatch() {
+            if (matchElements.length > 0 && currentMatchIndex >= 0 && currentMatchIndex < matchElements.length) {
+                matchElements[currentMatchIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function navMatch(dir) {
+            if (matchElements.length === 0) return;
+            currentMatchIndex += dir;
+            if (currentMatchIndex < 0) currentMatchIndex = matchElements.length - 1;
+            if (currentMatchIndex >= matchElements.length) currentMatchIndex = 0;
+            updateMatchDisplay();
+            scrollToMatch();
+        }
+
+        async function handleFileUpload(event) {
+            event.preventDefault();
+            const fileInput = document.getElementById("upload-file");
+            if (!fileInput.files.length) return;
+
+            const btn = document.getElementById("upload-btn");
+            const files = Array.from(fileInput.files);
+            const statusEl = document.getElementById("ingestion-status");
+
+            btn.disabled = true;
+            btn.innerText = `Processing ${files.length} files...`;
+            statusEl.style.display = 'block';
+            statusEl.innerText = `📤 Starting upload of ${files.length} files...`;
+
+            try {
+                let successCount = 0;
+                let failCount = 0;
+                let totalQueued = 0;
+
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    statusEl.innerText = `📤 Uploading (${i + 1}/${files.length}): ${file.name}... Total Successful: ${successCount}`;
+
+                    const isWav = file.name.toLowerCase().endsWith(".wav");
+                    const endpoint = isWav ? '/api/upload_wav' : '/api/ingest/upload';
+
+                    const formData = new FormData();
+                    formData.append("file", file);
+                    formData.append("transcription_provider", document.getElementById('wav-transcription-provider').value);
+                    formData.append("diarization_provider", document.getElementById('wav-diarization-provider').value);
+
+                    try {
+                        const response = await fetch(endpoint, {
+                            method: 'POST',
+                            body: formData
+                        });
+                        if (response.ok) {
+                            const data = await response.json();
+                            successCount++;
+                            totalQueued += (data.queued_count || 1);
+                        } else {
+                            const errData = await response.json();
+                            console.error(`Upload failed for ${file.name}:`, errData);
+                            failCount++;
+                        }
+                    } catch (e) {
+                        console.error(`Network error for ${file.name}:`, e);
+                        failCount++;
+                    }
+                }
+
+                statusEl.innerText = `✅ Upload Complete: ${successCount} successful, ${failCount} failed. Processing in background...`;
+                startPolling(currentResults.length + totalQueued); // Starts the 3s refresh loop
+
+                setTimeout(() => {
+                    closeModal('ingestion-modal');
+                }, 2000);
+            } catch (error) {
+                console.error("Upload error", error);
+                statusEl.innerText = "❌ Error uploading files";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Ingest File";
+            }
+        }
+
+        async function seedDatabase() {
+            try {
+                const res = await fetch(`/api/seed`, { method: "POST" });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Seed failed");
+
+                const statusEl = document.getElementById("ingestion-status");
+                statusEl.style.display = 'block';
+                statusEl.innerText = "🚀 Seed triggered! Processing interactions in background...";
+
+                let seedCount = data.queued_count || 18;
+                startPolling(currentResults.length + seedCount); // Automatically refresh UI until target reached
+                closeModal('ingestion-modal');
+            } catch (e) {
+                alert("Seed failed: " + e.message);
+            }
+        }
+
+        async function resetDatabase() {
+            if (!confirm("Are you sure you want to delete all documents and reset the indexes? This action cannot be undone.")) return;
+            try {
+                const res = await fetch(`/api/reset`, { method: "POST" });
+                if (!res.ok) throw new Error("Reset failed");
+                alert("Database successfully reset!");
+                currentResults = [];
+                document.getElementById("nested-results").innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 20px;">No searches performed.</td></tr>`;
+                document.getElementById("results-count-label").innerText = "0";
+                document.getElementById('transcript-area').style.display = 'none';
+                closeModal('ingestion-modal');
+            } catch (e) {
+                alert("Reset failed: " + e.message);
+            }
+        }
+
+        // Initialize
+        triggerSearch();
+
+        // Autocomplete JS logic
+        function handleSearchInput(event) {
+            triggerAutocomplete();
+        }
+
+        // Add Enter key support
+        document.getElementById('search-text').addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                triggerSearch();
+                document.getElementById("autocomplete-dropdown").style.display = "none";
+            }
+        });
+
+        document.getElementById('search-text').addEventListener('blur', function () {
+            // Delay closing to allow onmousedown on suggestions to trigger
+            setTimeout(() => {
+                document.getElementById("autocomplete-dropdown").style.display = "none";
+            }, 200);
+        });
+
+        let autocompleteTimeout;
+        function triggerAutocomplete() {
+            clearTimeout(autocompleteTimeout);
+            autocompleteTimeout = setTimeout(fetchAutocomplete, 200);
+        }
+
+        function clearAllFiltersAndSearch() {
+            activeFilters = [];
+            activeSearchQuery = "";
+            document.getElementById('search-text').value = "";
+            document.getElementById('filter-expression').value = "";
+
+            // Clear filter inputs from the side panel
+            const filterIds = [
+                'filter-agent-id', 'filter-ani', 'filter-dnis',
+                'filter-date-after', 'filter-date-before', 'filter-date-from', 'filter-date-to',
+                'filter-call-id', 'filter-duration', 'filter-direction', 'filter-holds', 'filter-transfers', 'filter-hold-time',
+                'filter-silence', 'filter-agent-talk', 'filter-cust-talk', 'filter-sentiment', 'filter-topic', 'filter-intent', 'filter-frust', 'filter-qa', 'filter-speaker'
+            ];
+
+            filterIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            document.getElementById('search-speaker').value = "";
+
+            renderChips();
+            triggerSearch();
+        }
+
+        async function fetchAutocomplete() {
+            const input = document.getElementById("search-text");
+            const query = input.value;
+            const dropdown = document.getElementById("autocomplete-dropdown");
+
+            if (query.length < 1) {
+                dropdown.style.display = "none";
+                return;
+            }
+
+            const words = query.split(/\s+/);
+            const lastWord = words[words.length - 1];
+
+            // Trigger for any word at least 2 chars long
+            if (lastWord.length < 2) {
+                dropdown.style.display = "none";
+                return;
+            }
+
+            try {
+                // Try relative path first
+                const res = await fetch('api/autocomplete', {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prefix: lastWord })
+                });
+
+                if (res.status === 404) {
+                    // Fallback to non-API path if needed
+                    const fallbackRes = await fetch('/autocomplete', {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ prefix: lastWord })
+                    });
+                    if (fallbackRes.ok) {
+                        const suggestions = await fallbackRes.json();
+                        renderAutocomplete(suggestions, dropdown);
+                        return;
+                    }
+                }
+
+                if (!res.ok) {
+                    console.error("API error:", res.status, await res.text());
+                    return;
+                }
+
+                let suggestions = await res.json();
+
+                // Inject contextual prefixes to help the user discover them
+                const contextPrefixes = ["intent:", "sentiment:", "topic:", "frustration:", "direction:", "A:", "C:", "[START]", "[END]"];
+                const matchingPrefixes = contextPrefixes.filter(p => p.toLowerCase().startsWith(lastWord.toLowerCase()) && p.toLowerCase() !== lastWord.toLowerCase());
+                
+                // If they perfectly matched a prefix (e.g., "intent:"), don't suggest it again
+                const prefixSuggestions = matchingPrefixes.map(p => ({term: p, percentage: 100}));
+                suggestions = [...prefixSuggestions, ...suggestions];
+
+                renderAutocomplete(suggestions, dropdown);
+
+            } catch (e) {
+                console.error("Autocomplete failed", e);
+            }
+        }
+
+        function renderAutocomplete(suggestions, dropdown) {
+            console.log("Suggestions received:", suggestions);
+            if (!suggestions || suggestions.length === 0) {
+                dropdown.style.display = "none";
+                return;
+            }
+
+            dropdown.innerHTML = suggestions.map(s => `
+                <div class="autocomplete-item" onmousedown="selectSuggestion('${s.term}')">
+                    <span class="autocomplete-term">${s.term}</span>
+                    <div class="autocomplete-meta">
+                        <span>${s.percentage}% of calls</span>
+                        <div class="pct-bar"><div class="pct-fill" style="width: ${s.percentage}%"></div></div>
+                    </div>
+                </div>
+            `).join("");
+            dropdown.style.display = "block";
+        }
+
+        function selectSuggestion(term) {
+            console.log("Selecting suggestion:", term);
+            const input = document.getElementById("search-text");
+            const query = input.value;
+
+            // Find the start index of the last word being typed
+            // We use a regex that looks for the last sequence of non-whitespace characters
+            const lastWordMatch = query.match(/(\s*)([^\s]*)$/);
+            if (!lastWordMatch) {
+                input.value = term + " ";
+            } else {
+                const whitespace = lastWordMatch[1];
+                const lastWord = lastWordMatch[2];
+                const baseQuery = query.substring(0, lastWordMatch.index + whitespace.length);
+
+                let prefixOp = "";
+                // Regex to match operators and context prefixes: A:, C:, [START], sentiment:, +, -, etc.
+                const match = lastWord.match(/^([+-]|[AC]:|\[(?:START|END)(?::\d+)?\]|[\w-]+:)?(.*)$/i);
+                if (match) {
+                    prefixOp = match[1] || "";
+                }
+
+                console.log("Replacing '" + lastWord + "' with '" + prefixOp + term + "'");
+                const finalTerm = term.includes(" ") ? `"${term}"` : term;
+                
+                // Do not append a space if the suggestion is a prefix like "intent:"
+                const suffix = finalTerm.endsWith(":") || finalTerm.endsWith("]") ? "" : " ";
+                input.value = baseQuery + prefixOp + finalTerm + suffix;
+            }
+
+            document.getElementById("autocomplete-dropdown").style.display = "none";
+            input.focus();
+
+            // Trigger search immediately after selection, unless it's just a prefix
+            if (!term.endsWith(":") && !term.endsWith("]")) {
+                triggerSearch();
+            } else {
+                // If it's a prefix, trigger autocomplete again to show options for that prefix
+                triggerAutocomplete();
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const dropdown = document.getElementById("autocomplete-dropdown");
+            const input = document.getElementById("search-text");
+            if (event.target !== dropdown && event.target !== input) {
+                dropdown.style.display = "none";
+            }
+        });
+    </script>
+</body>
+
+</html>

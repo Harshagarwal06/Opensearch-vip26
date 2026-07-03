@@ -1,0 +1,94 @@
+schemaVersion: v1
+
+subjects:
+  # ── Primary pipeline topics ────────────────────────────────────────────────
+  call-transcripts-value:
+    owner: data-platform
+    compatibility: BACKWARD
+    criticality: tier-1
+    avroRecord: CallTranscriptEvent
+    namespace: com.verint.events
+    producedBy: ingestion-service
+    consumedBy: [segmentation-service]
+
+  call-segments-value:
+    owner: data-platform
+    compatibility: BACKWARD
+    criticality: tier-1
+    avroRecord: CallSegmentEvent
+    namespace: com.verint.events
+    producedBy: segmentation-service
+    consumedBy: [realtime-ml-service]
+
+  ml-enriched-segments-value:
+    owner: ml-platform
+    compatibility: BACKWARD
+    criticality: tier-1
+    avroRecord: MlEnrichedSegmentEvent
+    namespace: com.verint.events
+    producedBy: realtime-ml-service
+    consumedBy: [intelligence-service]
+
+  intelligent-segments-value:
+    owner: ml-platform
+    compatibility: BACKWARD
+    criticality: tier-1
+    avroRecord: IntelligentSegmentEvent
+    namespace: com.verint.events
+    producedBy: intelligence-service
+    consumedBy: [api-gateway, monitoring-service]
+
+  llm-tasks-value:
+    owner: genai-platform
+    compatibility: BACKWARD
+    criticality: tier-2
+    avroRecord: LlmTaskEvent
+    namespace: com.verint.events
+    producedBy: intelligence-service
+    consumedBy: [llm-service]
+
+  llm-results-value:
+    owner: genai-platform
+    compatibility: BACKWARD
+    criticality: tier-1
+    avroRecord: LlmResultEvent
+    namespace: com.verint.events
+    producedBy: llm-service
+    consumedBy: [api-gateway, monitoring-service]
+
+  # ── Dead-Letter Queue topics ───────────────────────────────────────────────
+  segmentation-dlq-value:
+    owner: data-platform
+    compatibility: NONE
+    criticality: tier-2
+    avroRecord: DlqEnvelope
+    namespace: com.verint.events
+    producedBy: segmentation-service
+    consumedBy: [monitoring-service]
+
+  realtime-ml-dlq-value:
+    owner: ml-platform
+    compatibility: NONE
+    criticality: tier-2
+    avroRecord: DlqEnvelope
+    namespace: com.verint.events
+    producedBy: realtime-ml-service
+    consumedBy: [monitoring-service]
+
+  intelligence-dlq-value:
+    owner: ml-platform
+    compatibility: NONE
+    criticality: tier-2
+    avroRecord: DlqEnvelope
+    namespace: com.verint.events
+    producedBy: intelligence-service
+    consumedBy: [monitoring-service]
+
+  llm-dlq-value:
+    owner: genai-platform
+    compatibility: NONE
+    criticality: tier-2
+    avroRecord: DlqEnvelope
+    namespace: com.verint.events
+    producedBy: llm-service
+    consumedBy: [monitoring-service]

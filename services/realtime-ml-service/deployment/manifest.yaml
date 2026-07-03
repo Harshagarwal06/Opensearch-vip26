@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embedding-service
+  labels:
+    app: embedding-service
+    hydra.verint.com/owner: "manish.kumar01"
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/env: "dev"
+    hydra.verint.com/team: "himalayanpeaks"
+    hydra.verint.com/owning-vp: "johnathan.oelsner"
+    hydra.verint.com/product-short-code: "a"
+    hydra.verint.com/production: "false"
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: embedding-service
+
+  template:
+    metadata:
+      labels:
+        app: embedding-service
+        hydra.verint.com/owner: "manish.kumar01"
+        hydra.verint.com/pci-compliant: "false"
+        hydra.verint.com/env: "dev"
+        hydra.verint.com/team: "himalayanpeaks"
+        hydra.verint.com/owning-vp: "johnathan.oelsner"
+        hydra.verint.com/product-short-code: "a"
+        hydra.verint.com/production: "false"
+
+    spec:
+      imagePullSecrets:
+        - name: test-quay-sa
+
+      containers:
+        - name: embedding
+          image: quay.hydra.verint.com/varshil_porecha/opensearch_embedding:latest
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8005
+
+          env:
+            - name: MODEL_NAME
+              value: "all-MiniLM-L6-v2"
+            # ✅ FIX: set HuggingFace cache dir
+            - name: HF_HOME
+              value: "/tmp/hf-cache"
+            - name: TRANSFORMERS_CACHE
+              value: "/tmp/hf-cache"
+            - name: XDG_CACHE_HOME
+              value: "/tmp/hf-cache"
+
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: embedding-service
+  labels:
+    hydra.verint.com/owner: "manish.kumar01"
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/env: "dev"
+    hydra.verint.com/team: "himalayanpeaks"
+    hydra.verint.com/owning-vp: "johnathan.oelsner"
+    hydra.verint.com/product-short-code: "a"
+    hydra.verint.com/production: "false"
+
+spec:
+  selector:
+    app: embedding-service
+
+  ports:
+    - port: 80
+      targetPort: 8005
+
+  type: ClusterIP

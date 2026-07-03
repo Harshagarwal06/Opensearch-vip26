@@ -1,0 +1,9 @@
+[MASTER]
+init-hook='import sys; sys.path.insert(0, ".")'
+
+[MESSAGES CONTROL]
+# sklearn may not be installed in every environment (training script only)
+disable=
+
+[FORMAT]
+max-line-length=100

@@ -1,0 +1,18 @@
+overrides:
+  manifests:
+    - manifest:
+        identifier: KafkaOpensearchvip26
+        type: Values
+        spec:
+          store:
+            spec:
+              connectorRef: vip_26_rfa_github
+              gitFetchType: Branch
+              branch: main
+              commitId: null
+              paths:
+                - services/ingestion-service/deployment_kafka/values.yaml
+              folderPath: null
+              repoName: Opensearch-vip26
+            type: Github
+          optionalValuesYaml: false

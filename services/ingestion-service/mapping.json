@@ -1,0 +1,492 @@
+{
+    "settings": {
+        "index.knn": true
+    },
+    "mappings": {
+        "properties": {
+            "File": {
+                "type": "keyword"
+            },
+            "WordLength": {
+                "type": "integer"
+            },
+            "SumScores": {
+                "type": "float"
+            },
+            "IndexDate": {
+                "type": "date"
+            },
+            "StartTime": {
+                "type": "keyword"
+            },
+            "Duration": {
+                "type": "integer"
+            },
+            "ANI": {
+                "type": "keyword"
+            },
+            "DNIS": {
+                "type": "keyword"
+            },
+            "Direction": {
+                "type": "integer"
+            },
+            "AgentPBXID": {
+                "type": "keyword"
+            },
+            "AgentID": {
+                "type": "integer"
+            },
+            "Channel": {
+                "type": "integer"
+            },
+            "Unit": {
+                "type": "integer"
+            },
+            "SID": {
+                "type": "keyword"
+            },
+            "SiteID": {
+                "type": "keyword"
+            },
+            "Location": {
+                "type": "keyword"
+            },
+            "ScreenUnit": {
+                "type": "integer"
+            },
+            "NumberOfHolds": {
+                "type": "integer"
+            },
+            "NumberOfConferences": {
+                "type": "integer"
+            },
+            "NumberOfTransfers": {
+                "type": "integer"
+            },
+            "TotalHoldTime": {
+                "type": "integer"
+            },
+            "LocalStartTime": {
+                "type": "date"
+            },
+            "LocalStartDay": {
+                "type": "integer"
+            },
+            "LocalStartWeek": {
+                "type": "integer"
+            },
+            "LocalStartMonth": {
+                "type": "integer"
+            },
+            "LocalStartYear": {
+                "type": "integer"
+            },
+            "WrapUpTime": {
+                "type": "integer"
+            },
+            "SwitchCallID": {
+                "type": "keyword"
+            },
+            "SwitchID": {
+                "type": "integer"
+            },
+            "Extension": {
+                "type": "keyword"
+            },
+            "IsException": {
+                "type": "integer"
+            },
+            "Name": {
+                "type": "keyword"
+            },
+            "GroupsList": {
+                "type": "integer"
+            },
+            "LocalEndTime": {
+                "type": "date"
+            },
+            "ContactID": {
+                "type": "keyword"
+            },
+            "AGENT_TALK_TIME_PERCENTAGE": {
+                "type": "float"
+            },
+            "TOTAL_AGENT_TALK_TIME": {
+                "type": "integer"
+            },
+            "CUSTOMER_TALK_TIME_PERCENTAGE": {
+                "type": "float"
+            },
+            "TOTAL_CUSTOMER_TALK_TIME": {
+                "type": "integer"
+            },
+            "SILENCE_TIME_PERCENTAGE": {
+                "type": "float"
+            },
+            "TOTAL_SILENCE_TIME": {
+                "type": "integer"
+            },
+            "TALK_OVER_TIME_PERCENTAGE": {
+                "type": "float"
+            },
+            "TOTAL_TALK_OVER_TIME": {
+                "type": "integer"
+            },
+            "NUM_AGENT_INITIATED_TALK_OVER_SEGMENTS": {
+                "type": "integer"
+            },
+            "NUM_CUSTOMER_INITIATED_TALK_OVER_SEGMENTS": {
+                "type": "integer"
+            },
+            "SID_KEY": {
+                "type": "keyword"
+            },
+            "OverallSentiment": {
+                "type": "keyword"
+            },
+            "PrimaryIntent": {
+                "type": "keyword"
+            },
+            "PrimaryTopic": {
+                "type": "keyword"
+            },
+            "Entities": {
+                "type": "nested",
+                "properties": {
+                    "text": { "type": "keyword" },
+                    "label": { "type": "keyword" }
+                }
+            },
+            "ComplianceFlags": {
+                "type": "keyword"
+            },
+            "QAScore": {
+                "type": "float"
+            },
+            "FrustrationLevel": {
+                "type": "keyword"
+            },
+            "segments": {
+                "type": "nested",
+                "properties": {
+                    "speaker": {
+                        "type": "keyword"
+                    },
+                    "start_time": {
+                        "type": "float"
+                    },
+                    "end_time": {
+                        "type": "float"
+                    },
+                    "text": {
+                        "type": "text"
+                    },
+                    "gap_before": {
+                        "type": "float"
+                    }
+                }
+            },
+            "CD1": {
+                "type": "keyword"
+            },
+            "CD2": {
+                "type": "keyword"
+            },
+            "CD3": {
+                "type": "keyword"
+            },
+            "CD4": {
+                "type": "keyword"
+            },
+            "CD5": {
+                "type": "keyword"
+            },
+            "CD6": {
+                "type": "keyword"
+            },
+            "CD7": {
+                "type": "keyword"
+            },
+            "CD8": {
+                "type": "keyword"
+            },
+            "CD9": {
+                "type": "keyword"
+            },
+            "CD10": {
+                "type": "keyword"
+            },
+            "CD11": {
+                "type": "keyword"
+            },
+            "CD12": {
+                "type": "keyword"
+            },
+            "CD13": {
+                "type": "keyword"
+            },
+            "CD14": {
+                "type": "keyword"
+            },
+            "CD15": {
+                "type": "keyword"
+            },
+            "CD16": {
+                "type": "keyword"
+            },
+            "CD17": {
+                "type": "keyword"
+            },
+            "CD18": {
+                "type": "keyword"
+            },
+            "CD19": {
+                "type": "keyword"
+            },
+            "CD20": {
+                "type": "keyword"
+            },
+            "CD21": {
+                "type": "keyword"
+            },
+            "CD22": {
+                "type": "keyword"
+            },
+            "CD23": {
+                "type": "keyword"
+            },
+            "CD24": {
+                "type": "keyword"
+            },
+            "CD25": {
+                "type": "keyword"
+            },
+            "CD26": {
+                "type": "keyword"
+            },
+            "CD27": {
+                "type": "keyword"
+            },
+            "CD28": {
+                "type": "keyword"
+            },
+            "CD29": {
+                "type": "keyword"
+            },
+            "CD30": {
+                "type": "keyword"
+            },
+            "CD31": {
+                "type": "keyword"
+            },
+            "CD32": {
+                "type": "keyword"
+            },
+            "CD33": {
+                "type": "keyword"
+            },
+            "CD34": {
+                "type": "keyword"
+            },
+            "CD35": {
+                "type": "keyword"
+            },
+            "CD36": {
+                "type": "keyword"
+            },
+            "CD37": {
+                "type": "keyword"
+            },
+            "CD38": {
+                "type": "keyword"
+            },
+            "CD39": {
+                "type": "keyword"
+            },
+            "CD40": {
+                "type": "keyword"
+            },
+            "CD41": {
+                "type": "keyword"
+            },
+            "CD42": {
+                "type": "keyword"
+            },
+            "CD43": {
+                "type": "keyword"
+            },
+            "CD44": {
+                "type": "keyword"
+            },
+            "CD45": {
+                "type": "keyword"
+            },
+            "CD46": {
+                "type": "keyword"
+            },
+            "CD47": {
+                "type": "keyword"
+            },
+            "CD48": {
+                "type": "keyword"
+            },
+            "CD49": {
+                "type": "keyword"
+            },
+            "CD50": {
+                "type": "keyword"
+            },
+            "CD51": {
+                "type": "keyword"
+            },
+            "CD52": {
+                "type": "keyword"
+            },
+            "CD53": {
+                "type": "keyword"
+            },
+            "CD54": {
+                "type": "keyword"
+            },
+            "CD55": {
+                "type": "keyword"
+            },
+            "CD56": {
+                "type": "keyword"
+            },
+            "CD57": {
+                "type": "keyword"
+            },
+            "CD58": {
+                "type": "keyword"
+            },
+            "CD59": {
+                "type": "keyword"
+            },
+            "CD60": {
+                "type": "keyword"
+            },
+            "CD61": {
+                "type": "keyword"
+            },
+            "CD62": {
+                "type": "keyword"
+            },
+            "CD63": {
+                "type": "keyword"
+            },
+            "CD64": {
+                "type": "keyword"
+            },
+            "CD65": {
+                "type": "keyword"
+            },
+            "CD66": {
+                "type": "keyword"
+            },
+            "CD67": {
+                "type": "keyword"
+            },
+            "CD68": {
+                "type": "keyword"
+            },
+            "CD69": {
+                "type": "keyword"
+            },
+            "CD70": {
+                "type": "keyword"
+            },
+            "CD71": {
+                "type": "keyword"
+            },
+            "CD72": {
+                "type": "keyword"
+            },
+            "CD73": {
+                "type": "keyword"
+            },
+            "CD74": {
+                "type": "keyword"
+            },
+            "CD75": {
+                "type": "keyword"
+            },
+            "PCD1": {
+                "type": "keyword"
+            },
+            "PCD2": {
+                "type": "keyword"
+            },
+            "PCD3": {
+                "type": "keyword"
+            },
+            "PCD4": {
+                "type": "keyword"
+            },
+            "PCD5": {
+                "type": "keyword"
+            },
+            "PCD6": {
+                "type": "keyword"
+            },
+            "PCD7": {
+                "type": "keyword"
+            },
+            "PCD8": {
+                "type": "keyword"
+            },
+            "PCD9": {
+                "type": "keyword"
+            },
+            "PCD10": {
+                "type": "keyword"
+            },
+            "PCD11": {
+                "type": "keyword"
+            },
+            "PCD12": {
+                "type": "keyword"
+            },
+            "PCD13": {
+                "type": "keyword"
+            },
+            "PCD14": {
+                "type": "keyword"
+            },
+            "PCD15": {
+                "type": "keyword"
+            },
+            "OverallSentiment": {
+                "type": "keyword"
+            },
+            "PrimaryIntent": {
+                "type": "keyword"
+            },
+            "PrimaryTopic": {
+                "type": "keyword"
+            },
+            "chunks": {
+                "type": "nested",
+                "properties": {
+                    "embedding": {
+                        "type": "knn_vector",
+                        "dimension": 384,
+                        "method": {
+                            "name": "hnsw",
+                            "engine": "nmslib",
+                            "space_type": "l2"
+                        }
+                    },
+                    "text": { "type": "text" },
+                    "speaker": { "type": "keyword" },
+                    "start_time": { "type": "float" },
+                    "end_time": { "type": "float" },
+                    "label": { "type": "keyword" },
+                    "cluster": { "type": "integer" },
+                    "sentiment": { "type": "keyword" }
+                }
+            }
+        }
+    }
+}

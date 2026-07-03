@@ -1,0 +1,51 @@
+{
+  "type": "record",
+  "name": "CallSegmentEvent",
+  "namespace": "com.verint.events",
+  "doc": "A single segmented turn extracted from a call transcript.",
+  "fields": [
+    {
+      "name": "call_id",
+      "type": "string"
+    },
+    {
+      "name": "window_ids",
+      "type": ["null", {"type": "array", "items": ["int", "string"]}],
+      "default": null
+    },
+    {
+      "name": "segment",
+      "type": "string"
+    },
+    {
+      "name": "start",
+      "type": ["null", "double"],
+      "default": null
+    },
+    {
+      "name": "end",
+      "type": ["null", "double"],
+      "default": null
+    },
+    {
+      "name": "needs_refinement",
+      "type": ["null", "boolean"],
+      "default": null
+    },
+    {
+      "name": "similarity",
+      "type": ["null", "double"],
+      "default": null
+    },
+    {
+      "name": "intent_confidence",
+      "type": ["null", "double"],
+      "default": null
+    },
+    {
+      "name": "refined_by_llm",
+      "type": ["null", "boolean"],
+      "default": null
+    }
+  ]
+}

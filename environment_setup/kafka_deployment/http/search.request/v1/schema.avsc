@@ -1,0 +1,18 @@
+{
+  "type": "record",
+  "name": "SearchRequest",
+  "namespace": "com.verint.http",
+  "doc": "HTTP request payload for querying indexed call segments.",
+  "fields": [
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "default": 10,
+      "doc": "Maximum number of results to return. Minimum 1."
+    }
+  ]
+}

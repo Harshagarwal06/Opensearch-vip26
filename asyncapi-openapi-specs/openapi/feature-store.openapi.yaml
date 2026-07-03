@@ -1,0 +1,64 @@
+openapi: 3.1.0
+info:
+  title: feature-store API
+  version: 1.0.0
+  description: Lightweight HTTP API for reading and writing features.
+servers:
+  - url: http://localhost:9000
+paths:
+  /feature:
+    post:
+      summary: Write a feature
+      operationId: writeFeature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureWrite'
+      responses:
+        '200':
+          description: Successfully stored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+  /feature/{key}:
+    get:
+      summary: Read a feature by key
+      operationId: readFeature
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Stored feature or null
+          content:
+            application/json:
+              schema: {}
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+components:
+  schemas:
+    FeatureWrite:
+      type: object
+      required: [key, value]
+      properties:
+        key: {type: string}
+        value: {}
+        ttl: {type: integer, nullable: true}

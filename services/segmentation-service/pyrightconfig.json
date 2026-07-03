@@ -1,0 +1,7 @@
+{
+  "include": ["."],
+  "extraPaths": [
+    ".",
+    "../../environment_setup/dragonfly_deployment/schema"
+  ]
+}

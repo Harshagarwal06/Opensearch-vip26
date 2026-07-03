@@ -1,0 +1,34 @@
+{
+  "segments": [
+    {
+      "tenant_id": "tenantA",
+      "call_id": "call-123",
+      "segment_id": "seg-1",
+      "text": "Hi this is Kelly",
+      "speaker": "Customer",
+      "sentiment_score": 0.1,
+      "intent": "greeting",
+      "intent_confidence": 0.8,
+      "embedding": [
+        0.1,
+        0.2
+      ],
+      "cluster_score": 0.2
+    },
+    {
+      "tenant_id": "tenantA",
+      "call_id": "call-123",
+      "segment_id": "seg-2",
+      "text": "I want to make sure this isn't going to continue to happen today",
+      "speaker": "Customer",
+      "sentiment_score": -0.82,
+      "intent": "concern",
+      "intent_confidence": 0.88,
+      "embedding": [
+        0.3,
+        0.4
+      ],
+      "risk_score": 0.8
+    }
+  ]
+}

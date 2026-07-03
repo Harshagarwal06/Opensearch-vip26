@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opensearch-pvc
+  namespace: test-quay-vip26-rfa
+  labels:
+    app: opensearch
+    hydra.verint.com/owner: "manish.kumar01"
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/env: "dev"
+    hydra.verint.com/team: "himalayanpeaks"
+    hydra.verint.com/owning-vp: "johnathan.oelsner"
+    hydra.verint.com/product-short-code: "a"
+    hydra.verint.com/production: "false"
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,18 @@
+0000000000000000000000000000000000000000 8aabdc32b377ecb48f86e12baf9b38fc8b8b6aef manish.kumar01 <Manish.Kumar01@verint.com> 1782313907 +0530	clone: from https://github.com/verint-vip-26/Opensearch-vip26.git
+8aabdc32b377ecb48f86e12baf9b38fc8b8b6aef 2f6c5c1ee276b025651633c60d0041fcbaef7d6c manish.kumar01 <Manish.Kumar01@verint.com> 1782491503 +0530	commit: Segment and Kafka update
+2f6c5c1ee276b025651633c60d0041fcbaef7d6c b8aa4f2dff588e9e08dea65b6be026c8f5787097 Porecha <varshil.porecha@verint.com> 1782558921 +0530	commit: Fix intelligence router routing bug and OpenSearch segment parsing
+b8aa4f2dff588e9e08dea65b6be026c8f5787097 f4526950faf9ab6a4479b4478e146b67b70fe192 Porecha <varshil.porecha@verint.com> 1782632377 +0530	commit: before labeling
+f4526950faf9ab6a4479b4478e146b67b70fe192 fbff621fe77fcdd1580079168fe4f3d16b530d63 Porecha <varshil.porecha@verint.com> 1782727708 +0530	commit: checkpoint after dragonflysetup
+fbff621fe77fcdd1580079168fe4f3d16b530d63 5107be4001c4285b52062aa4466ba1694781252d Porecha <varshil.porecha@verint.com> 1782727781 +0530	merge origin/main: Merge made by the 'ort' strategy.
+5107be4001c4285b52062aa4466ba1694781252d fd292db74efee7e6e1c263d3e3bdb2a50a6109fc Porecha <varshil.porecha@verint.com> 1782806814 +0530	commit: Update intent classification priority order
+fd292db74efee7e6e1c263d3e3bdb2a50a6109fc b698e6bf488e493e5112742ce72093b226d7aee5 Porecha <varshil.porecha@verint.com> 1782807015 +0530	pull: Merge made by the 'ort' strategy.
+b698e6bf488e493e5112742ce72093b226d7aee5 fd540c463c39e472da29e9f8119c3db4220487a5 Porecha <varshil.porecha@verint.com> 1782809983 +0530	reset: moving to origin/main
+fd540c463c39e472da29e9f8119c3db4220487a5 d2a73fc8c9e5872a1df0fb95133b064baed9aba6 Porecha <varshil.porecha@verint.com> 1782819659 +0530	commit: Update search UI with semantic match highlights and transcript navigation
+d2a73fc8c9e5872a1df0fb95133b064baed9aba6 dace748a6fc1b6a6e8e02280a96343bf6167acf2 Porecha <varshil.porecha@verint.com> 1782840550 +0530	commit: Refactor: Enhance autocomplete selection, metadata search accuracy, and case-insensitive matching in Search Service
+dace748a6fc1b6a6e8e02280a96343bf6167acf2 b480598f9a6741105f3a25cbd61dea48de2a4a95 Porecha <varshil.porecha@verint.com> 1782913375 +0530	commit: Fix search UI options and backend categorical fields aggregation mapping
+b480598f9a6741105f3a25cbd61dea48de2a4a95 7acf032ddb1d4f276206327cac59b2ba5f60a06a Porecha <varshil.porecha@verint.com> 1782913803 +0530	commit (merge): Merge branch 'main' of https://github.com/verint-vip-26/Opensearch-vip26
+7acf032ddb1d4f276206327cac59b2ba5f60a06a 8191fb605fc708eb187e82de5e3d72a0a39f461f Porecha <varshil.porecha@verint.com> 1782916814 +0530	commit: Fix contextual autocomplete and search bugs for categorical fields
+8191fb605fc708eb187e82de5e3d72a0a39f461f c3cf2ab810f231e19a5929cf45925e4a28ae9d4c Porecha <varshil.porecha@verint.com> 1782942956 +0530	commit: revised and working search engine
+c3cf2ab810f231e19a5929cf45925e4a28ae9d4c 241cdbf06fd8c99c7b84aaaf00f1fce5ea36effd Porecha <varshil.porecha@verint.com> 1782989984 +0530	commit: Fix OpenSearch chunks population and update LLM fallback model
+241cdbf06fd8c99c7b84aaaf00f1fce5ea36effd 46fe6531a869974d69747c2c1c5822fabd7394f4 Porecha <varshil.porecha@verint.com> 1782990081 +0530	pull --no-rebase origin main: Merge made by the 'ort' strategy.
+46fe6531a869974d69747c2c1c5822fabd7394f4 716cc30ec4941db922cad792d0eef82b40bbadee Porecha <varshil.porecha@verint.com> 1783004747 +0530	merge my-new-branch: Fast-forward

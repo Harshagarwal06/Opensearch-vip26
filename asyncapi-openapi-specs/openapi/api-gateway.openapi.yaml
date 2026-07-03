@@ -1,0 +1,99 @@
+openapi: 3.1.0
+info:
+  title: api-gateway API
+  version: 1.0.0
+  description: External APIs for search, insights, and scoring.
+servers:
+  - url: http://localhost:8030
+paths:
+  /search:
+    post:
+      summary: Search platform results
+      operationId: search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items: {}
+                  query: {type: string}
+                  limit: {type: integer}
+  /insights/summary:
+    get:
+      summary: Get platform insight summary
+      operationId: insightsSummary
+      responses:
+        '200':
+          description: Insights summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  clusters:
+                    type: array
+                    items: {}
+                  alerts:
+                    type: array
+                    items: {}
+                  drift:
+                    type: object
+                    additionalProperties: true
+  /scores/agent/{agent_id}:
+    get:
+      summary: Get score for a specific agent
+      operationId: agentScore
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent score
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  agent_id: {type: string}
+                  score:
+                    oneOf:
+                      - type: number
+                      - type: 'null'
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+components:
+  schemas:
+    SearchRequest:
+      type: object
+      required: [query]
+      properties:
+        query: {type: string}
+        limit:
+          type: integer
+          minimum: 1
+          default: 10
+      additionalProperties: false

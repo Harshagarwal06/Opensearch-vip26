@@ -1,0 +1,79 @@
+{
+  "type": "record",
+  "name": "EnrichedSegment",
+  "namespace": "journey_builder",
+  "fields": [
+    {
+      "name": "tenant_id",
+      "type": "string"
+    },
+    {
+      "name": "call_id",
+      "type": "string"
+    },
+    {
+      "name": "segment_id",
+      "type": "string"
+    },
+    {
+      "name": "text",
+      "type": "string"
+    },
+    {
+      "name": "speaker",
+      "type": "string",
+      "default": "Customer"
+    },
+    {
+      "name": "sentiment_score",
+      "type": "double"
+    },
+    {
+      "name": "intent",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "intent_confidence",
+      "type": "double",
+      "default": 0.0
+    },
+    {
+      "name": "embedding",
+      "type": [
+        "null",
+        {
+          "type": "array",
+          "items": "double"
+        }
+      ],
+      "default": null
+    },
+    {
+      "name": "cluster_id",
+      "type": [
+        "null",
+        "int"
+      ],
+      "default": null
+    },
+    {
+      "name": "cluster_score",
+      "type": "double",
+      "default": 0.0
+    },
+    {
+      "name": "risk_score",
+      "type": "double",
+      "default": 0.0
+    },
+    {
+      "name": "is_high_value_customer",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

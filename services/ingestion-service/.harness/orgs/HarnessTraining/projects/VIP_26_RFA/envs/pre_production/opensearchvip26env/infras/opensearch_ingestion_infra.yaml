@@ -1,0 +1,13 @@
+infrastructureDefinition:
+  name: opensearch_ingestion_infra
+  identifier: opensearch_ingestion_infra
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA
+  environmentRef: opensearchvip26env
+  deploymentType: Kubernetes
+  type: KubernetesDirect
+  spec:
+    connectorRef: opensearch_env_cd
+    namespace: test-quay-vip26-rfa
+    releaseName: release-<+INFRA_KEY_SHORT_ID>
+  allowSimultaneousDeployments: true

@@ -1,0 +1,13 @@
+infrastructureDefinition:
+  name: Opensearch_embedding_infra-vip26
+  identifier: Opensearch_embedding_infravip26
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA
+  environmentRef: opensearch_embedding_env
+  deploymentType: Kubernetes
+  type: KubernetesDirect
+  spec:
+    connectorRef: vip26rfasaconnjit
+    namespace: test-quay-vip26-rfa
+    releaseName: release-<+INFRA_KEY_SHORT_ID>
+  allowSimultaneousDeployments: true

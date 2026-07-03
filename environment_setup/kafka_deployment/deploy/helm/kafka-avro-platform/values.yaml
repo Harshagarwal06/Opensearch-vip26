@@ -1,0 +1,115 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/example/kafka-avro-platform
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+config:
+  schemaCompatibility: BACKWARD
+  releaseMode: contract-first
+  schemaVersion: v1
+
+# ── Kafka topic definitions (schema version V1) ──────────────────────────────
+topics:
+  # Primary pipeline topics
+  - name: call-transcripts
+    partitions: 6
+    replicationFactor: 1
+    schemaSubject: call-transcripts-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.CallTranscriptEvent
+    owner: data-platform
+    criticality: tier-1
+
+  - name: call-segments
+    partitions: 6
+    replicationFactor: 1
+    schemaSubject: call-segments-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.CallSegmentEvent
+    owner: data-platform
+    criticality: tier-1
+
+  - name: ml-enriched-segments
+    partitions: 6
+    replicationFactor: 1
+    schemaSubject: ml-enriched-segments-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.MlEnrichedSegmentEvent
+    owner: ml-platform
+    criticality: tier-1
+
+  - name: intelligent-segments
+    partitions: 6
+    replicationFactor: 1
+    schemaSubject: intelligent-segments-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.IntelligentSegmentEvent
+    owner: ml-platform
+    criticality: tier-1
+
+  - name: llm-tasks
+    partitions: 6
+    replicationFactor: 1
+    schemaSubject: llm-tasks-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.LlmTaskEvent
+    owner: genai-platform
+    criticality: tier-2
+
+  - name: llm-results
+    partitions: 6
+    replicationFactor: 1
+    schemaSubject: llm-results-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.LlmResultEvent
+    owner: genai-platform
+    criticality: tier-1
+
+  # Dead-Letter Queue topics
+  - name: segmentation-dlq
+    partitions: 3
+    replicationFactor: 1
+    schemaSubject: segmentation-dlq-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.DlqEnvelope
+    owner: data-platform
+    criticality: tier-2
+
+  - name: realtime-ml-dlq
+    partitions: 3
+    replicationFactor: 1
+    schemaSubject: realtime-ml-dlq-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.DlqEnvelope
+    owner: ml-platform
+    criticality: tier-2
+
+  - name: intelligence-dlq
+    partitions: 3
+    replicationFactor: 1
+    schemaSubject: intelligence-dlq-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.DlqEnvelope
+    owner: ml-platform
+    criticality: tier-2
+
+  - name: llm-dlq
+    partitions: 3
+    replicationFactor: 1
+    schemaSubject: llm-dlq-value
+    schemaVersion: v1
+    avroRecord: com.verint.events.DlqEnvelope
+    owner: genai-platform
+    criticality: tier-2
+
+podAnnotations: {}
+resources: {}
+nodeSelector: {}
+affinity: {}
+tolerations: []

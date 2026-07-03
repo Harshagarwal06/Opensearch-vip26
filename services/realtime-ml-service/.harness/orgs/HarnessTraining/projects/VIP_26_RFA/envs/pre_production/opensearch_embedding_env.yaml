@@ -1,0 +1,8 @@
+environment:
+  name: opensearch_embedding_env
+  identifier: opensearch_embedding_env
+  description: ""
+  tags: {}
+  type: PreProduction
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA

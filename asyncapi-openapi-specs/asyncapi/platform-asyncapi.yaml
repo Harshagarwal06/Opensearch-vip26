@@ -1,0 +1,356 @@
+asyncapi: 3.0.0
+info:
+  title: Call Intelligence Platform Event API
+  version: 1.0.0
+  description: |
+    AsyncAPI specification for the Kafka-based event contracts used across the
+    call intelligence platform.
+defaultContentType: application/json
+servers:
+  kafkaLocal:
+    host: kafka:9092
+    protocol: kafka
+    description: Local Kafka broker
+channels:
+  call-transcripts:
+    address: call-transcripts
+    messages:
+      CallTranscriptEvent:
+        $ref: '#/components/messages/CallTranscriptEvent'
+  call-segments:
+    address: call-segments
+    messages:
+      CallSegmentEvent:
+        $ref: '#/components/messages/CallSegmentEvent'
+  ml-enriched-segments:
+    address: ml-enriched-segments
+    messages:
+      MlEnrichedSegmentEvent:
+        $ref: '#/components/messages/MlEnrichedSegmentEvent'
+  intelligent-segments:
+    address: intelligent-segments
+    messages:
+      IntelligentSegmentEvent:
+        $ref: '#/components/messages/IntelligentSegmentEvent'
+  llm-tasks:
+    address: llm-tasks
+    messages:
+      LlmTaskEvent:
+        $ref: '#/components/messages/LlmTaskEvent'
+  llm-results:
+    address: llm-results
+    messages:
+      LlmResultEvent:
+        $ref: '#/components/messages/LlmResultEvent'
+  segmentation-dlq:
+    address: segmentation-dlq
+    messages:
+      DlqEnvelope:
+        $ref: '#/components/messages/DlqEnvelope'
+  realtime-ml-dlq:
+    address: realtime-ml-dlq
+    messages:
+      DlqEnvelope:
+        $ref: '#/components/messages/DlqEnvelope'
+  intelligence-dlq:
+    address: intelligence-dlq
+    messages:
+      DlqEnvelope:
+        $ref: '#/components/messages/DlqEnvelope'
+  llm-dlq:
+    address: llm-dlq
+    messages:
+      DlqEnvelope:
+        $ref: '#/components/messages/DlqEnvelope'
+operations:
+  ingestPublishTranscript:
+    action: send
+    channel:
+      $ref: '#/channels/call-transcripts'
+    summary: ingestion-service publishes raw call transcripts
+    messages:
+      - $ref: '#/channels/call-transcripts/messages/CallTranscriptEvent'
+  segmentConsumeTranscript:
+    action: receive
+    channel:
+      $ref: '#/channels/call-transcripts'
+    summary: segmentation-service consumes call transcripts
+    messages:
+      - $ref: '#/channels/call-transcripts/messages/CallTranscriptEvent'
+  segmentPublishSegments:
+    action: send
+    channel:
+      $ref: '#/channels/call-segments'
+    summary: segmentation-service publishes call segments
+    messages:
+      - $ref: '#/channels/call-segments/messages/CallSegmentEvent'
+  rtmlConsumeSegments:
+    action: receive
+    channel:
+      $ref: '#/channels/call-segments'
+    summary: realtime-ml-service consumes call segments
+    messages:
+      - $ref: '#/channels/call-segments/messages/CallSegmentEvent'
+  rtmlPublishEnriched:
+    action: send
+    channel:
+      $ref: '#/channels/ml-enriched-segments'
+    summary: realtime-ml-service publishes enriched segments
+    messages:
+      - $ref: '#/channels/ml-enriched-segments/messages/MlEnrichedSegmentEvent'
+  intelConsumeEnriched:
+    action: receive
+    channel:
+      $ref: '#/channels/ml-enriched-segments'
+    summary: intelligence-service consumes enriched segments
+    messages:
+      - $ref: '#/channels/ml-enriched-segments/messages/MlEnrichedSegmentEvent'
+  intelPublishIntelligent:
+    action: send
+    channel:
+      $ref: '#/channels/intelligent-segments'
+    summary: intelligence-service publishes cheap-path intelligent segments
+    messages:
+      - $ref: '#/channels/intelligent-segments/messages/IntelligentSegmentEvent'
+  intelPublishLlmTasks:
+    action: send
+    channel:
+      $ref: '#/channels/llm-tasks'
+    summary: intelligence-service publishes LLM tasks for uncertain cases
+    messages:
+      - $ref: '#/channels/llm-tasks/messages/LlmTaskEvent'
+  llmConsumeTasks:
+    action: receive
+    channel:
+      $ref: '#/channels/llm-tasks'
+    summary: llm-service consumes tasks
+    messages:
+      - $ref: '#/channels/llm-tasks/messages/LlmTaskEvent'
+  llmPublishResults:
+    action: send
+    channel:
+      $ref: '#/channels/llm-results'
+    summary: llm-service publishes task results
+    messages:
+      - $ref: '#/channels/llm-results/messages/LlmResultEvent'
+components:
+  messages:
+    CallTranscriptEvent:
+      name: CallTranscriptEvent
+      title: Raw Call Transcript
+      payload:
+        $ref: '#/components/schemas/CallTranscriptEvent'
+    CallSegmentEvent:
+      name: CallSegmentEvent
+      title: Call Segment
+      payload:
+        $ref: '#/components/schemas/CallSegmentEvent'
+    MlEnrichedSegmentEvent:
+      name: MlEnrichedSegmentEvent
+      title: ML Enriched Segment
+      payload:
+        $ref: '#/components/schemas/MlEnrichedSegmentEvent'
+    IntelligentSegmentEvent:
+      name: IntelligentSegmentEvent
+      title: Intelligent Segment
+      payload:
+        $ref: '#/components/schemas/IntelligentSegmentEvent'
+    LlmTaskEvent:
+      name: LlmTaskEvent
+      title: LLM Task Event
+      payload:
+        $ref: '#/components/schemas/LlmTaskEvent'
+    LlmResultEvent:
+      name: LlmResultEvent
+      title: LLM Result Event
+      payload:
+        $ref: '#/components/schemas/LlmResultEvent'
+    DlqEnvelope:
+      name: DlqEnvelope
+      title: DLQ Envelope
+      payload:
+        $ref: '#/components/schemas/DlqEnvelope'
+  schemas:
+    Verbatim:
+      type: object
+      required: [sp, w]
+      properties:
+        sp:
+          type: string
+          enum: [Customer, Agent, System]
+        w:
+          type: string
+        s:
+          type: number
+          nullable: true
+        e:
+          type: number
+          nullable: true
+      additionalProperties: true
+    CallTranscriptEvent:
+      type: object
+      required: [plainTextTime]
+      properties:
+        call_id:
+          type: string
+          nullable: true
+        metadata:
+          type: object
+          properties:
+            ContactID:
+              type: string
+              nullable: true
+            tenant:
+              type: string
+              nullable: true
+            source:
+              type: string
+              nullable: true
+          additionalProperties: true
+        plainTextTime:
+          type: object
+          required: [verbatims]
+          properties:
+            verbatims:
+              type: array
+              items:
+                $ref: '#/components/schemas/Verbatim'
+          additionalProperties: true
+      additionalProperties: true
+    CallSegmentEvent:
+      type: object
+      required: [call_id, segment]
+      properties:
+        call_id:
+          type: string
+        window_ids:
+          type: array
+          items:
+            oneOf:
+              - type: integer
+              - type: string
+        segment:
+          type: string
+        start:
+          type: number
+          nullable: true
+        end:
+          type: number
+          nullable: true
+        needs_refinement:
+          type: boolean
+        similarity:
+          type: number
+          nullable: true
+        intent_confidence:
+          type: number
+          nullable: true
+        refined_by_llm:
+          type: boolean
+          nullable: true
+      additionalProperties: true
+    MlEnrichedSegmentEvent:
+      type: object
+      required: [call_id, text]
+      properties:
+        call_id:
+          type: string
+        text:
+          type: string
+        start:
+          type: number
+          nullable: true
+        end:
+          type: number
+          nullable: true
+        window_ids:
+          type: array
+          items:
+            oneOf:
+              - type: integer
+              - type: string
+        embedding:
+          type: array
+          nullable: true
+          items:
+            type: number
+        sentiment:
+          type: string
+          nullable: true
+          enum: [positive, neutral, negative]
+        sentiment_confidence:
+          type: number
+          nullable: true
+        cluster_id:
+          type: integer
+          nullable: true
+        cluster_score:
+          type: number
+          nullable: true
+      additionalProperties: true
+    IntelligentSegmentEvent:
+      type: object
+      required: [call_id, text, path, label]
+      properties:
+        call_id:
+          type: string
+        text:
+          type: string
+        label:
+          type: string
+        path:
+          type: string
+          enum: [cluster, cache, similarity, ml, llm]
+        embedding:
+          type: array
+          nullable: true
+          items:
+            type: number
+        cluster_id:
+          type: integer
+          nullable: true
+        sentiment:
+          type: string
+          nullable: true
+        sentiment_confidence:
+          type: number
+          nullable: true
+      additionalProperties: true
+    LlmTaskEvent:
+      type: object
+      required: [call_id, text, path, label]
+      properties:
+        call_id:
+          type: string
+        text:
+          type: string
+        label:
+          type: string
+        path:
+          type: string
+          enum: [llm]
+      additionalProperties: true
+    LlmResultEvent:
+      type: object
+      required: [label]
+      properties:
+        call_id:
+          type: string
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        label:
+          type: string
+      additionalProperties: true
+    DlqEnvelope:
+      type: object
+      required: [reason, payload]
+      properties:
+        call_id:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        payload: {}
+      additionalProperties: true

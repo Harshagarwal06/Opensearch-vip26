@@ -1,0 +1,6 @@
+{
+  "_comment": "V1 DlqEnvelope — matches events/dlq-envelope/v1/schema.avsc (namespace: com.verint.events)",
+  "call_id": "2026060503221628300693689985500100",
+  "reason": "embedding timeout",
+  "payload": "{\"call_id\":\"2026060503221628300693689985500100\",\"window_ids\":[0,1],\"segment\":\"CLAIM THIS IS KELLY\",\"start\":70.0,\"end\":1090.0}"
+}

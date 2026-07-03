@@ -1,0 +1,59 @@
+{
+  "type": "record",
+  "name": "JourneyEvent",
+  "namespace": "journey_builder",
+  "fields": [
+    {
+      "name": "tenant_id",
+      "type": "string"
+    },
+    {
+      "name": "call_id",
+      "type": "string"
+    },
+    {
+      "name": "segment_id",
+      "type": "string"
+    },
+    {
+      "name": "stage",
+      "type": "string"
+    },
+    {
+      "name": "confidence",
+      "type": "double"
+    },
+    {
+      "name": "classification_path",
+      "type": "string"
+    },
+    {
+      "name": "llm_used",
+      "type": "boolean"
+    },
+    {
+      "name": "needs_review",
+      "type": "boolean"
+    },
+    {
+      "name": "trace_id",
+      "type": "string"
+    },
+    {
+      "name": "span_id",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "traceparent",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    }
+  ]
+}

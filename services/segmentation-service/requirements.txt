@@ -1,0 +1,19 @@
+kafka-python
+opensearch-py
+numpy
+requests
+redis
+
+# lightweight ML
+--extra-index-url https://download.pytorch.org/whl/cpu
+transformers>=4.41.2
+torch==2.9.0
+
+# fast tokenizer (reduces load time)
+tokenizers
+
+# Spacy language model
+spacy==3.8.13
+https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+joblib
+scikit-learn

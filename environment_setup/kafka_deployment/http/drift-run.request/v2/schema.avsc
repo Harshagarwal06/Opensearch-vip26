@@ -1,0 +1,39 @@
+{
+  "type": "record",
+  "name": "DriftRunRequest",
+  "namespace": "com.verint.http",
+  "doc": "HTTP request payload for triggering a drift-detection run.",
+  "fields": [
+    {
+      "name": "baseline_mean",
+      "type": ["null", {"type": "array", "items": "double"}],
+      "default": null
+    },
+    {
+      "name": "current_vectors",
+      "type": [
+        "null",
+        {
+          "type": "array",
+          "items": {"type": "array", "items": "double"}
+        }
+      ],
+      "default": null
+    },
+    {
+      "name": "baseline_cluster_dist",
+      "type": ["null", {"type": "array", "items": "double"}],
+      "default": null
+    },
+    {
+      "name": "current_cluster_ids",
+      "type": ["null", {"type": "array", "items": "int"}],
+      "default": null
+    },
+    {
+      "name": "sentiments",
+      "type": ["null", {"type": "array", "items": "string"}],
+      "default": null
+    }
+  ]
+}

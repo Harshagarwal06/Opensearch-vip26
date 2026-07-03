@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+opensearch-py
+python-multipart
+requests
+# transformers
+# torch
+# spacy
+kafka-python

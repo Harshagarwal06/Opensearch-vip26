@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-monitoring-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: analytics-monitoring-service
+  template:
+    metadata:
+      labels:
+        app: analytics-monitoring-service
+    spec:
+      containers:
+        - name: analytics-monitoring-service
+          image: analytics-monitoring-service:latest
+          envFrom:
+            - configMapRef:
+                name: analytics-monitoring-service-config

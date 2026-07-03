@@ -1,0 +1,11 @@
+{
+  "_comment": "V1 IntelligentSegmentEvent — matches events/intelligent-segments/v1/schema.avsc (namespace: com.verint.events)",
+  "call_id": "2026060503221628300693689985500100",
+  "text": "CLAIM THIS IS KELLY I need help with my account",
+  "label": "Account Issue",
+  "path": "cluster",
+  "embedding": [0.12, 0.03, -0.88, 0.45, 0.67],
+  "cluster_id": 2,
+  "sentiment": "negative",
+  "sentiment_confidence": 0.91
+}

@@ -1,0 +1,94 @@
+openapi: 3.1.0
+info:
+  title: llm-service API
+  version: 1.0.0
+  description: Same-call segment refinement endpoint used by segmentation-service.
+servers:
+  - url: http://localhost:8001
+paths:
+  /refine:
+    post:
+      summary: Refine low-confidence same-call segments
+      operationId: refineSegments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefineRequest'
+      responses:
+        '200':
+          description: Segment refinements returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefineResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+components:
+  schemas:
+    RefineSegmentInput:
+      type: object
+      required: [id, text]
+      properties:
+        id: {type: string}
+        text: {type: string}
+        start: {type: number, nullable: true}
+        end: {type: number, nullable: true}
+    RefineRequest:
+      type: object
+      required: [call_id, segments]
+      properties:
+        call_id: {type: string}
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefineSegmentInput'
+    RefineSegmentOutput:
+      type: object
+      required: [id, refined]
+      properties:
+        id: {type: string}
+        refined: {type: string}
+    RefineResponse:
+      type: object
+      required: [segments]
+      properties:
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefineSegmentOutput'
+    ErrorEnvelope:
+      type: object
+      required: [error, service, ts_ms, trace_id]
+      properties:
+        error:
+          type: object
+          required: [code, message, category, retryable]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            category:
+              type: string
+              enum: [validation, dependency, timeout, processing, internal]
+            retryable: {type: boolean}
+        service: {type: string}
+        trace_id: {type: string}
+        call_id: {type: string, nullable: true}
+        ts_ms: {type: integer}

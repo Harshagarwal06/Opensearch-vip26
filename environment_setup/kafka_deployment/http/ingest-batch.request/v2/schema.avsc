@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "IngestBatchRequest",
+  "namespace": "com.verint.http",
+  "doc": "HTTP request payload for ingesting a batch of call transcripts.",
+  "fields": [
+    {
+      "name": "payloads",
+      "type": {
+        "type": "array",
+        "items": "com.verint.events.CallTranscriptEvent"
+      },
+      "doc": "One or more CallTranscriptEvent records. Minimum 1 item."
+    }
+  ]
+}

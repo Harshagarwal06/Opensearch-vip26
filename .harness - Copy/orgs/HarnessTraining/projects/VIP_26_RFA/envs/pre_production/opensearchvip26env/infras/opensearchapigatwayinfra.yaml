@@ -1,0 +1,13 @@
+infrastructureDefinition:
+  name: opensearch-api-gatway-infra
+  identifier: opensearchapigatwayinfra
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA
+  environmentRef: opensearchvip26env
+  deploymentType: Kubernetes
+  type: KubernetesDirect
+  spec:
+    connectorRef: vip26rfasaconnjit
+    namespace: test-quay-vip26-rfa
+    releaseName: release-<+INFRA_KEY_SHORT_ID>
+  allowSimultaneousDeployments: false

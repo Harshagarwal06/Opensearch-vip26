@@ -1,0 +1,184 @@
+global:
+  imageRegistry: "quay.hydra.verint.com/dockerhub"
+  security:
+    allowInsecureImages: true
+  imagePullSecrets:
+    - speechquaysecret
+ 
+nameOverride: "kafka"
+fullnameOverride: "kafka"
+ 
+commonLabels: &commonLabels
+  hydra.verint.com/owner: "vishnukumar.rameshbabu"
+  hydra.verint.com/pci-compliant: "true"
+  hydra.verint.com/env: "staging"
+  hydra.verint.com/team: "ultimate"
+  hydra.verint.com/owning-vp: "johnathan.oelsner"
+  hydra.verint.com/product-short-code: "bottran"
+  hydra.verint.com/production: "false"
+ 
+service:
+  labels: *commonLabels
+ 
+pdb:
+  labels: *commonLabels
+ 
+configmap:
+  labels: *commonLabels
+ 
+secrets:
+  labels: *commonLabels
+ 
+image:
+  repository: "bitnamilegacy/kafka"
+  tag: "3.9.0-debian-12-r0"
+ 
+common:
+  names:
+    namespace: test-quay-vip26-rfa
+  labels:
+    standard: *commonLabels
+ 
+kraft:
+  enabled: true
+  controllerQuorumVoters: "0@kafka-controller-0.kafka-controller-headless.test-quay-vip26-rfa.svc.cluster.local:9093,1@kafka-controller-1.kafka-controller-headless.test-quay-vip26-rfa.svc.cluster.local:9093,2@kafka-controller-2.kafka-controller-headless.test-quay-vip26-rfa.svc.cluster.local:9093"
+ 
+controller:
+  replicaCount: 3
+  labels: *commonLabels
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 800Mi
+  persistence:
+    size: 10Gi
+    labels: *commonLabels
+ 
+broker:
+  replicaCount: 3
+  labels: *commonLabels
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 250m
+      memory: 1Gi
+  persistence:
+    size: 20Gi
+    labels: *commonLabels
+ 
+listeners:
+  client:
+    containerPort: 9092
+    protocol: PLAINTEXT
+    name: CLIENT
+  interBroker:
+    containerPort: 9094
+    protocol: PLAINTEXT
+    name: INTERNAL
+  controller:
+    containerPort: 9093
+    protocol: PLAINTEXT
+    name: CONTROLLER
+ 
+auth:
+  clientProtocol: plaintext
+  interBrokerProtocol: plaintext
+ 
+autoCreateTopicsEnable: true
+numPartitions: 10
+defaultReplicationFactor: 3
+minInsyncReplicas: 2
+ 
+extraConfig: |
+  num.network.threads=8
+  num.io.threads=16
+  socket.send.buffer.bytes=102400
+  socket.receive.buffer.bytes=102400
+ 
+podManagementPolicy: "Parallel"
+ 
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: kafka
+            app.kubernetes.io/component: broker
+        topologyKey: kubernetes.io/hostname
+ 
+containerSecurityContext:
+  enabled: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  runAsNonRoot: true
+  runAsUser: 1001
+ 
+podSecurityContext:
+  enabled: true
+  fsGroup: 1001
+ 
+metrics:
+  kafka:
+    enabled: true
+  jmx:
+    enabled: true
+ 
+topics:
+  - name: call-transcripts
+    partitions: 10
+    replicationFactor: 3
+ 
+networkPolicy:
+  enabled: true
+  allowExternal: true
+  ingress:
+    - ports:
+        - port: 9092
+        - port: 9093
+        - port: 9094
+ 
+extraDeploy:
+  - |
+    apiVersion: batch/v1
+    kind: Job
+    metadata:
+      name: kafka-topic-creator
+      namespace: test-quay-vip26-rfa
+      labels: *commonLabels
+    spec:
+      template:
+        metadata:
+          labels: *commonLabels
+        spec:
+          containers:
+          - name: topic-creator
+            image: "quay.hydra.verint.com/dockerhub/bitnamilegacy/kafka:3.9.0-debian-12-r0"
+            command: ["/bin/bash"]
+            args:
+              - -c
+              - |
+                echo "Waiting for Kafka..."
+                sleep 30
+                kafka-topics.sh --create \
+                  --topic call-transcripts \
+                  --partitions 10 \
+                  --replication-factor 3 \
+                  --bootstrap-server kafka.test-quay-vip26-rfa.svc.cluster.local:9092 || echo "Topic exists"
+            resources:
+              limits:
+                cpu: 500m
+                memory: 512Mi
+              requests:
+                cpu: 100m
+                memory: 128Mi
+          restartPolicy: OnFailure
+          imagePullSecrets:
+            - name: speechquaysecret
+ 

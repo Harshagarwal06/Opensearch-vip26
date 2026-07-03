@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: streaming-consumer
+  labels:
+    app: consumer
+    hydra.verint.com/owner: "manish.kumar01"
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/env: "dev"
+    hydra.verint.com/team: "himalayanpeaks"
+    hydra.verint.com/owning-vp: "johnathan.oelsner"
+    hydra.verint.com/product-short-code: "a"
+    hydra.verint.com/production: "false"
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: consumer
+
+  template:
+    metadata:
+      labels:
+        app: consumer
+        hydra.verint.com/owner: "manish.kumar01"
+        hydra.verint.com/pci-compliant: "false"
+        hydra.verint.com/env: "dev"
+        hydra.verint.com/team: "himalayanpeaks"
+        hydra.verint.com/owning-vp: "johnathan.oelsner"
+        hydra.verint.com/product-short-code: "a"
+        hydra.verint.com/production: "false"
+
+    spec:
+      imagePullSecrets:
+        - name: test-quay-sa
+
+      containers:
+        - name: consumer
+          image: quay.hydra.verint.com/varshil_porecha/kafka_consumer_service_opensearch:latest
+          imagePullPolicy: Always
+
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"

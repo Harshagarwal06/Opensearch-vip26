@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kafka-avro-platform
+description: Enterprise starter chart for schema-repo release automation
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

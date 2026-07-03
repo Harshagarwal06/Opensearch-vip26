@@ -1,0 +1,25 @@
+service:
+  name: opensearch_embedding_service2_vip2
+  identifier: opensearch_embedding_service2_vip2
+  serviceDefinition:
+    type: Kubernetes
+    spec:
+      manifests:
+        - manifest:
+            identifier: manifest_embedding2_opensearch
+            type: K8sManifest
+            spec:
+              store:
+                type: Github
+                spec:
+                  connectorRef: vip_26_rfa_github
+                  gitFetchType: Branch
+                  paths:
+                    - services/realtime-ml-service/deployment/manifest.yaml
+                  repoName: Opensearch-vip26
+                  branch: main
+              skipResourceVersioning: false
+              enableDeclarativeRollback: false
+  gitOpsEnabled: false
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA

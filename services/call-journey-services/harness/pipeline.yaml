@@ -1,0 +1,24 @@
+pipeline:
+  name: journey-builder-clean-ci
+  stages:
+    - stage:
+        name: test-build
+        type: CI
+        spec:
+          execution:
+            steps:
+              - step:
+                  name: compile-check
+                  type: Run
+                  spec:
+                    command: python scripts/compile_check.py
+              - step:
+                  name: kafka-contract-check
+                  type: Run
+                  spec:
+                    command: python contracts/kafka/validate_avro.py
+              - step:
+                  name: feature-contract-check
+                  type: Run
+                  spec:
+                    command: python contracts/feature_store/validate_feature_schema.py

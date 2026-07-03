@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kafka-avro-platform.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "kafka-avro-platform.name" . }}
+data:
+  SCHEMA_COMPATIBILITY: {{ .Values.config.schemaCompatibility | quote }}
+  RELEASE_MODE: {{ .Values.config.releaseMode | quote }}

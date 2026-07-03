@@ -1,0 +1,89 @@
+pipeline:
+  name: kafka-avro-platform-release
+  identifier: kafka_avro_platform_release
+  projectIdentifier: data_platform
+  orgIdentifier: default
+  tags: {}
+  stages:
+    - stage:
+        name: Validate_Contracts
+        identifier: Validate_Contracts
+        type: CI
+        spec:
+          cloneCodebase: true
+          infrastructure:
+            type: KubernetesDirect
+            spec:
+              connectorRef: account.k8s_cluster
+              namespace: harness-ci
+              automountServiceAccountToken: true
+              nodeSelector: {}
+              os: Linux
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Validate_Schemas
+                  identifier: Validate_Schemas
+                  spec:
+                    shell: Sh
+                    command: |
+                      python scripts/validate_schemas.py
+                      python scripts/check_compatibility.py
+              - step:
+                  type: Run
+                  name: Package_Helm
+                  identifier: Package_Helm
+                  spec:
+                    shell: Sh
+                    command: |
+                      helm lint deploy/helm/kafka-avro-platform
+                      helm package deploy/helm/kafka-avro-platform --destination dist
+    - stage:
+        name: Deploy_Dev
+        identifier: Deploy_Dev
+        type: Deployment
+        spec:
+          serviceConfig:
+            serviceRef: kafka_avro_platform
+            serviceDefinition:
+              type: Kubernetes
+              spec:
+                manifests:
+                  - manifest:
+                      identifier: chart
+                      type: HelmChart
+                      spec:
+                        store:
+                          type: Harness
+                          spec: {}
+                        chartName: kafka-avro-platform
+                        chartVersion: <+pipeline.variables.chartVersion>
+          environment:
+            environmentRef: dev
+            deployToAll: false
+            infrastructureDefinitions:
+              - identifier: dev_cluster
+          execution:
+            steps:
+              - step:
+                  name: Terraform_Apply
+                  identifier: Terraform_Apply
+                  type: TerraformApply
+                  spec:
+                    configuration:
+                      command: Apply
+                      configFiles:
+                        store:
+                          type: Harness
+                          spec: {}
+                        folderPath: infra/terraform
+              - step:
+                  name: Helm_Deploy
+                  identifier: Helm_Deploy
+                  type: K8sRollingDeploy
+                  spec: {}
+  variables:
+    - name: chartVersion
+      type: String
+      value: 0.1.0

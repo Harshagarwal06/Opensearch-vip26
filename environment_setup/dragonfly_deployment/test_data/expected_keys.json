@@ -1,0 +1,121 @@
+{
+  "_comment": "Expected key patterns and their Redis types after seeding both tenants. Used by validate_schema.py to confirm structure.",
+  "_placeholders": {
+    "{t}": "tenant ID, e.g. tenantA or tenantB",
+    "{call_id}": "test-call-001",
+    "{hash}": "SHA-256[:16] of relevant string",
+    "{step}": "one of: ingested | segmented | ml_enriched | intel_routed | llm_labeled | indexed"
+  },
+
+  "global": [
+    { "key": "global:tenants",                       "type": "set",    "immortal": true  },
+    { "key": "global:tenant:{t}:config",             "type": "hash",   "immortal": true,  "required_fields": ["plan","max_calls_per_day","region"] },
+    { "key": "global:tenant:{t}:quota",              "type": "hash",   "immortal": true,  "required_fields": ["calls_today","tokens_today"] },
+    { "key": "global:schema_version",                "type": "string", "immortal": true,  "expected_value": "v1" }
+  ],
+
+  "seg": [
+    { "key": "{t}:seg:centroids:v1",                 "type": "string", "max_ttl_s": 600  },
+    { "key": "{t}:seg:call:{call_id}:status",        "type": "string", "max_ttl_s": 86400 },
+    { "key": "{t}:seg:call:{call_id}:segments",      "type": "string", "max_ttl_s": 7200  },
+    { "key": "{t}:seg:call:{call_id}:lock",          "type": "string", "max_ttl_s": 30    },
+    { "key": "{t}:seg:metrics:processed:total",      "type": "string", "immortal": true   },
+    { "key": "{t}:seg:metrics:errors:total",         "type": "string", "immortal": true   },
+    { "key": "{t}:seg:metrics:latency:p99",          "type": "string", "max_ttl_s": 259200 },
+    { "key": "{t}:seg:dlq:call_ids",                 "type": "set",    "immortal": true   },
+    { "key": "{t}:seg:window_config",                "type": "hash",   "immortal": true,  "required_fields": ["segment_min_words","max_speakers"] }
+  ],
+
+  "ml": [
+    { "key": "{t}:ml:centroids:v1",                  "type": "string", "max_ttl_s": 600   },
+    { "key": "{t}:ml:embed:{hash}",                  "type": "string", "max_ttl_s": 3600  },
+    { "key": "{t}:ml:model:sentiment:meta",          "type": "hash",   "immortal": true,  "required_fields": ["model_name","version","loaded_at"] },
+    { "key": "{t}:ml:model:cluster:meta",            "type": "hash",   "immortal": true,  "required_fields": ["model_name","version","k"] },
+    { "key": "{t}:ml:cluster:{id}:stats",            "type": "hash",   "max_ttl_s": 3600, "required_fields": ["call_count","avg_sentiment","top_intent"] },
+    { "key": "{t}:ml:rate:rpm",                      "type": "string", "max_ttl_s": 60    },
+    { "key": "{t}:ml:metrics:embed_errors",          "type": "string", "immortal": true   },
+    { "key": "{t}:ml:metrics:cluster_assignments",   "type": "hash",   "immortal": true   }
+  ],
+
+  "fs": [
+    { "key": "{t}:fs:centroids:v1",                  "type": "string", "max_ttl_s": 600   },
+    { "key": "{t}:fs:agent:{id}:features",           "type": "hash",   "max_ttl_s": 86400, "required_fields": ["avg_sentiment","call_count","top_intent"] },
+    { "key": "{t}:fs:topic:dist",                    "type": "hash",   "max_ttl_s": 3600  },
+    { "key": "{t}:fs:intent:dist",                   "type": "hash",   "max_ttl_s": 3600  },
+    { "key": "{t}:fs:model:{name}:{ver}",            "type": "string", "immortal": true   },
+    { "key": "{t}:fs:ttl_index",                     "type": "zset",   "immortal": true   },
+    { "key": "{t}:fs:write_lock:{key}",              "type": "string", "max_ttl_s": 30    },
+    { "key": "{t}:fs:shard:health",                  "type": "hash",   "max_ttl_s": 30    }
+  ],
+
+  "intel": [
+    { "key": "{t}:intel:label:{hash}",               "type": "hash",   "max_ttl_s": 43200, "required_fields": ["label","score","path","created_at"] },
+    { "key": "{t}:intel:similarity:{call_id}",       "type": "string", "max_ttl_s": 7200  },
+    { "key": "{t}:intel:llm_queue",                  "type": "list",   "immortal": true   },
+    { "key": "{t}:intel:path:{path}:count",          "type": "string", "max_ttl_s": 60    },
+    { "key": "{t}:intel:thresholds",                 "type": "hash",   "immortal": true   },
+    { "key": "{t}:intel:call:{id}:result",           "type": "hash",   "max_ttl_s": 43200, "required_fields": ["label","path","latency_ms"] },
+    { "key": "{t}:intel:metrics:path_counts",        "type": "hash",   "immortal": true   },
+    { "key": "{t}:intel:cb:{service}:state",         "type": "hash",   "max_ttl_s": 300,   "required_fields": ["state","fail_count"] }
+  ],
+
+  "llm": [
+    { "key": "{t}:llm:result:{hash}",                "type": "hash",   "max_ttl_s": 86400, "required_fields": ["label","confidence","tokens_used","model"] },
+    { "key": "{t}:llm:batch:{id}:status",            "type": "hash",   "max_ttl_s": 86400, "required_fields": ["status","total","processed"] },
+    { "key": "{t}:llm:rate:{provider}:rpm",          "type": "string", "max_ttl_s": 60    },
+    { "key": "{t}:llm:rate:{provider}:tpm",          "type": "string", "max_ttl_s": 60    },
+    { "key": "{t}:llm:prompt:{hash}",                "type": "string", "max_ttl_s": 86400 },
+    { "key": "{t}:llm:metrics:total_tokens",         "type": "string", "immortal": true   },
+    { "key": "{t}:llm:metrics:total_calls",          "type": "string", "immortal": true   },
+    { "key": "{t}:llm:metrics:errors",               "type": "string", "immortal": true   },
+    { "key": "{t}:llm:cb:{provider}:state",          "type": "hash",   "max_ttl_s": 300,   "required_fields": ["state","fail_count"] }
+  ],
+
+  "gw": [
+    { "key": "{t}:gw:session:{hash}",                "type": "hash",   "max_ttl_s": 3600,  "required_fields": ["user_id","tenant","expires_at"] },
+    { "key": "{t}:gw:rl:ip:{ip}:{window}",           "type": "string", "max_ttl_s": 60    },
+    { "key": "{t}:gw:rl:user:{id}:{window}",         "type": "string", "max_ttl_s": 60    },
+    { "key": "{t}:gw:dedup:{hash}",                  "type": "string", "max_ttl_s": 5     },
+    { "key": "{t}:gw:cache:{hash}",                  "type": "string", "max_ttl_s": 7200  },
+    { "key": "{t}:gw:cb:{service}:state",            "type": "hash",   "max_ttl_s": 300,   "required_fields": ["state","fail_count"] },
+    { "key": "{t}:gw:metrics:req:total",             "type": "string", "immortal": true   },
+    { "key": "{t}:gw:metrics:req:{code}",            "type": "string", "immortal": true   },
+    { "key": "{t}:gw:metrics:latency:p99",           "type": "string", "max_ttl_s": 259200 }
+  ],
+
+  "mon": [
+    { "key": "{t}:mon:drift:{model}:{run_id}",       "type": "hash",   "max_ttl_s": 604800, "required_fields": ["status","ks_statistic","p_value","run_at"] },
+    { "key": "{t}:mon:drift:{model}:latest_run_id",  "type": "string", "max_ttl_s": 604800 },
+    { "key": "{t}:mon:alert:{id}",                   "type": "hash",   "max_ttl_s": 2592000, "required_fields": ["severity","message","fired_at"] },
+    { "key": "{t}:mon:alerts:active",                "type": "set",    "immortal": true   },
+    { "key": "{t}:mon:alerts:suppressed",            "type": "set",    "max_ttl_s": 2592000 },
+    { "key": "{t}:mon:ts:{metric}",                  "type": "zset",   "max_ttl_s": 259200 },
+    { "key": "{t}:mon:health:{service}",             "type": "hash",   "max_ttl_s": 30,    "required_fields": ["status","last_seen_at"] },
+    { "key": "{t}:mon:health:dead_services",         "type": "set",    "immortal": true   },
+    { "key": "{t}:mon:retrain:{model}:trigger",      "type": "string", "max_ttl_s": 604800 }
+  ],
+
+  "trace": [
+    { "key": "{t}:trace:call:{id}:pipeline",         "type": "string", "max_ttl_s": 604800  },
+    { "key": "{t}:trace:call:{id}:steps",            "type": "zset",   "max_ttl_s": 604800, "min_members": 1 },
+    { "key": "{t}:trace:call:{id}:step:{step}",      "type": "hash",   "max_ttl_s": 604800, "required_fields": ["service","status","started_at","ended_at","duration_ms","error"] },
+    { "key": "{t}:trace:active",                     "type": "set",    "max_ttl_s": 86400   },
+    { "key": "{t}:trace:completed",                  "type": "zset",   "max_ttl_s": 2592000 },
+    { "key": "{t}:trace:failed",                     "type": "zset",   "max_ttl_s": 2592000 },
+    { "key": "{t}:trace:stats:step:{step}:latency",  "type": "zset",   "max_ttl_s": 259200  },
+    { "key": "{t}:trace:stats:pipeline:latency",     "type": "zset",   "max_ttl_s": 259200  }
+  ],
+
+  "pipeline_steps": [
+    "ingested",
+    "segmented",
+    "ml_enriched",
+    "intel_routed",
+    "llm_labeled",
+    "indexed"
+  ],
+
+  "test_tenants": ["tenantA", "tenantB"],
+  "test_call_id": "test-call-001",
+  "test_agent_id": "agent-001"
+}

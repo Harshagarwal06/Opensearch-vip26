@@ -1,0 +1,22 @@
+{
+  "type": "record",
+  "name": "DlqEnvelope",
+  "namespace": "com.verint.events",
+  "doc": "Dead-letter queue envelope wrapping a failed message payload.",
+  "fields": [
+    {
+      "name": "call_id",
+      "type": ["null", "string"],
+      "default": null
+    },
+    {
+      "name": "reason",
+      "type": "string"
+    },
+    {
+      "name": "payload",
+      "type": "string",
+      "doc": "JSON-serialised original payload."
+    }
+  ]
+}

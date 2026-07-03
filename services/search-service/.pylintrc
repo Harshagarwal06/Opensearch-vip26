@@ -1,0 +1,16 @@
+[MASTER]
+init-hook='import sys; sys.path.insert(0, ".")'
+
+[MESSAGES CONTROL]
+disable=duplicate-code
+
+[FORMAT]
+max-line-length=120
+
+[DESIGN]
+max-args=10
+max-locals=40
+max-returns=10
+max-branches=35
+max-statements=150
+max-attributes=10

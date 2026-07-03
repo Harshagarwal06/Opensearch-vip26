@@ -1,0 +1,47 @@
+{
+  "type": "record",
+  "name": "ErrorEnvelope",
+  "namespace": "com.verint.common",
+  "doc": "Standardised error envelope emitted by all services.",
+  "fields": [
+    {
+      "name": "error",
+      "type": {
+        "type": "record",
+        "name": "ErrorDetail",
+        "fields": [
+          {"name": "code",    "type": "string"},
+          {"name": "message", "type": "string"},
+          {
+            "name": "category",
+            "type": {
+              "type": "enum",
+              "name": "ErrorCategory",
+              "symbols": [
+                "validation",
+                "dependency",
+                "timeout",
+                "authentication",
+                "authorization",
+                "processing",
+                "internal"
+              ]
+            }
+          },
+          {"name": "retryable", "type": "boolean"},
+          {
+            "name": "details",
+            "type": ["null", "string"],
+            "default": null,
+            "doc": "JSON-serialised supplementary detail map."
+          }
+        ]
+      }
+    },
+    {"name": "service",     "type": "string"},
+    {"name": "trace_id",    "type": "string"},
+    {"name": "ts_ms",       "type": "long"},
+    {"name": "call_id",     "type": ["null", "string"], "default": null},
+    {"name": "payload_ref", "type": ["null", "string"], "default": null}
+  ]
+}

@@ -1,0 +1,27 @@
+name: Build and Push to Quay
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Log in to Quay
+        uses: docker/login-action@v2
+        with:
+          registry: quay.hydra.verint.com
+          username: varshil_porecha+robot_ingestion
+          password: L37FMU8CW6P03EQJCC2QVBQSN0INUPWWQMM6R4YXP680726YLUCOD44Y89VYPD68
+
+      - name: Build and push
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: quay.hydra.verint.com/varshil_porecha/opensearch_ingestion-vip26:latest

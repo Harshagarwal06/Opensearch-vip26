@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opensearch
+  namespace: test-quay-vip26-rfa
+  labels:
+    app: opensearch
+    hydra.verint.com/env: dev
+    hydra.verint.com/owner: manish.kumar01
+    hydra.verint.com/owning-vp: johnathan.oelsner
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/product-short-code: a
+    hydra.verint.com/production: "false"
+    hydra.verint.com/team: himalayanpeaks
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opensearch
+
+  template:
+    metadata:
+      labels:
+        app: opensearch
+        hydra.verint.com/env: dev
+        hydra.verint.com/owner: manish.kumar01
+        hydra.verint.com/owning-vp: johnathan.oelsner
+        hydra.verint.com/pci-compliant: "false"
+        hydra.verint.com/product-short-code: a
+        hydra.verint.com/production: "false"
+        hydra.verint.com/team: himalayanpeaks
+
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+      - name: opensearch
+        image: opensearchproject/opensearch:2.11.0
+
+        command: ["/bin/bash", "-c"]
+        args:
+          - |
+            echo "Fixing permissions..."
+            cp -r /usr/share/opensearch /tmp/opensearch
+            chmod -R 777 /tmp/opensearch
+            cd /tmp/opensearch
+            export OPENSEARCH_HOME=/tmp/opensearch
+            export DISABLE_INSTALL_DEMO_CONFIG=true
+            exec /tmp/opensearch/bin/opensearch
+
+        env:
+        - name: discovery.type
+          value: single-node
+        - name: DISABLE_SECURITY_PLUGIN
+          value: "true"
+        - name: OPENSEARCH_JAVA_OPTS
+          value: "-Xms512m -Xmx512m"
+
+        ports:
+        - containerPort: 9200
+
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "512Mi"
+          limits:
+            cpu: "500m"
+            memory: "1Gi"
+
+        volumeMounts:
+        - name: opensearch-storage
+          mountPath: /tmp/opensearch/data
+
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          capabilities:
+            drop:
+              - ALL
+
+      volumes:
+      - name: opensearch-storage
+        persistentVolumeClaim:
+          claimName: opensearch-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opensearch
+  namespace: test-quay-vip26-rfa
+  labels:
+    app: opensearch
+    hydra.verint.com/env: dev
+    hydra.verint.com/owner: manish.kumar01
+    hydra.verint.com/owning-vp: johnathan.oelsner
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/product-short-code: a
+    hydra.verint.com/production: "false"
+    hydra.verint.com/team: himalayanpeaks
+
+spec:
+  selector:
+    app: opensearch
+
+  ports:
+    - port: 9200
+      targetPort: 9200
+
+  type: ClusterIP

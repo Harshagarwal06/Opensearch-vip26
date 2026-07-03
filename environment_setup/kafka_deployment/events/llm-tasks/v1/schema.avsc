@@ -1,0 +1,26 @@
+{
+  "type": "record",
+  "name": "LlmTaskEvent",
+  "namespace": "com.verint.events",
+  "doc": "Task dispatched to the LLM service for segment refinement.",
+  "fields": [
+    {
+      "name": "call_id",
+      "type": "string"
+    },
+    {
+      "name": "text",
+      "type": "string"
+    },
+    {
+      "name": "label",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "default": "llm",
+      "doc": "Routing path — always 'llm' for this event type."
+    }
+  ]
+}

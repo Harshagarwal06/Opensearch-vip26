@@ -1,0 +1,7 @@
+{
+  "_comment": "V1 LlmTaskEvent — matches events/llm-tasks/v1/schema.avsc (namespace: com.verint.events)",
+  "call_id": "2026060503221628300693689985500100",
+  "text": "I need help with my account please check the recurring issue",
+  "label": "pending_llm",
+  "path": "llm"
+}

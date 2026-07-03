@@ -1,0 +1,8 @@
+service:
+  name: kafka-avro-platform
+  identifier: kafka_avro_platform
+  orgIdentifier: default
+  projectIdentifier: data_platform
+  serviceDefinition:
+    type: Kubernetes
+    spec: {}

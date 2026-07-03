@@ -1,0 +1,8 @@
+environment:
+  name: opensearch_ingestion2_vip26_env
+  identifier: opensearch_ingestion2_vip26_env
+  description: ""
+  tags: {}
+  type: PreProduction
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA

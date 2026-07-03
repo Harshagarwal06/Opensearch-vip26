@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: journey-builder-service
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: journey-builder-service
+  template:
+    metadata:
+      labels:
+        app: journey-builder-service
+    spec:
+      containers:
+        - name: journey-builder-service
+          image: journey-builder-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: LLM_MAX_RATE
+              value: "0.05"

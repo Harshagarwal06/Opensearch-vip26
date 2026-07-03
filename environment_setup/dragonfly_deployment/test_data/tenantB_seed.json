@@ -1,0 +1,156 @@
+{
+  "_comment": "Seed data for tenantB — used to validate multi-tenant isolation. Keys must not overlap with tenantA.",
+  "tenant": "tenantB",
+  "call_id": "test-call-001",
+  "agent_id": "agent-001",
+
+  "global": {
+    "global:tenant:tenantB:config": {
+      "type": "HASH",
+      "fields": {
+        "plan": "standard",
+        "max_calls_per_day": "2000",
+        "region": "eu-west-1",
+        "opensearch_index": "calls-tenantB"
+      }
+    },
+    "global:tenant:tenantB:quota": {
+      "type": "HASH",
+      "fields": {
+        "calls_today": "0",
+        "tokens_today": "0",
+        "last_reset": "2024-01-15T00:00:00+00:00"
+      }
+    }
+  },
+
+  "seg": {
+    "tenantB:seg:centroids:v1": {
+      "type": "STRING",
+      "ttl_s": 600,
+      "value": "[[0.7, 0.8, 0.9], [0.1, 0.3, 0.5]]"
+    },
+    "tenantB:seg:call:test-call-001:status": {
+      "type": "STRING",
+      "ttl_s": 86400,
+      "value": "processing"
+    },
+    "tenantB:seg:window_config": {
+      "type": "HASH",
+      "ttl_s": null,
+      "fields": {
+        "segment_min_words": "5",
+        "max_speakers": "8"
+      }
+    }
+  },
+
+  "ml": {
+    "tenantB:ml:centroids:v1": {
+      "type": "STRING",
+      "ttl_s": 600,
+      "value": "[[0.7, 0.8, 0.9], [0.1, 0.3, 0.5]]"
+    },
+    "tenantB:ml:model:sentiment:meta": {
+      "type": "HASH",
+      "ttl_s": null,
+      "fields": {
+        "model_name": "distilbert-base-uncased",
+        "version": "1.0.0",
+        "loaded_at": "2024-01-15T09:00:00+00:00",
+        "device": "cpu"
+      }
+    }
+  },
+
+  "fs": {
+    "tenantB:fs:centroids:v1": {
+      "type": "STRING",
+      "ttl_s": 600,
+      "value": "[[0.7, 0.8, 0.9], [0.1, 0.3, 0.5]]"
+    },
+    "tenantB:fs:agent:agent-001:features": {
+      "type": "HASH",
+      "ttl_s": 86400,
+      "fields": {
+        "avg_sentiment": "0.55",
+        "call_count": "89",
+        "top_intent": "tech_support",
+        "avg_duration_s": "210",
+        "updated_at": "2024-01-15T09:30:00+00:00"
+      }
+    }
+  },
+
+  "intel": {
+    "tenantB:intel:thresholds": {
+      "type": "HASH",
+      "ttl_s": null,
+      "fields": {
+        "similarity_min": "0.80",
+        "cluster_confidence": "0.65"
+      }
+    }
+  },
+
+  "trace": {
+    "tenantB:trace:call:test-call-001:pipeline": {
+      "type": "STRING",
+      "ttl_s": 604800,
+      "value": {
+        "call_id": "test-call-001",
+        "tenant": "tenantB",
+        "status": "in_flight",
+        "path": null,
+        "total_duration_ms": null,
+        "steps": [
+          {"step": "ingested",  "status": "ok",      "duration_ms": 95},
+          {"step": "segmented", "status": "running",  "duration_ms": null}
+        ],
+        "started_at": "2024-01-15T10:00:00.000+00:00",
+        "completed_at": null
+      }
+    },
+    "tenantB:trace:active": {
+      "type": "SET",
+      "ttl_s": 86400,
+      "members": ["test-call-001"]
+    },
+    "tenantB:trace:call:test-call-001:step:ingested": {
+      "type": "HASH",
+      "ttl_s": 604800,
+      "fields": {
+        "service": "ingestion-service",
+        "status": "ok",
+        "started_at": "2024-01-15T10:00:00.000+00:00",
+        "ended_at": "2024-01-15T10:00:00.095+00:00",
+        "duration_ms": "95",
+        "error": "",
+        "meta": "{\"kafka_offset\": 55001, \"partition\": 0}"
+      }
+    }
+  },
+
+  "isolation_checks": {
+    "_description": "These assertions must hold after seeding both tenants",
+    "assertions": [
+      {
+        "check": "key_disjoint",
+        "description": "No key under tenantA:* should appear in tenantB:* and vice versa",
+        "pass_condition": "len(set(scan(tenantA:*)) & set(scan(tenantB:*))) == 0"
+      },
+      {
+        "check": "centroids_independent",
+        "description": "tenantA centroids != tenantB centroids",
+        "tenantA_key": "tenantA:seg:centroids:v1",
+        "tenantB_key": "tenantB:seg:centroids:v1",
+        "pass_condition": "GET(tenantA:seg:centroids:v1) != GET(tenantB:seg:centroids:v1)"
+      },
+      {
+        "check": "session_not_shared",
+        "description": "A gw session seeded for tenantA must not be readable as tenantB",
+        "pass_condition": "Keys('tenantB').gw.session(hash) lookup must miss"
+      }
+    ]
+  }
+}

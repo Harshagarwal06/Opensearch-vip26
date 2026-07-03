@@ -1,0 +1,25 @@
+services:
+  api_gateway:
+    env: API_GATEWAY_URL
+    default_url: http://localhost:8080
+  feature_store:
+    env: FEATURE_STORE_URL
+    default_url: http://localhost:8011
+  intelligence_service:
+    env: INTELLIGENCE_SERVICE_URL
+    default_url: http://localhost:8012
+  llm_service:
+    env: LLM_SERVICE_URL
+    default_url: http://localhost:8013
+  analytics_monitoring_service:
+    env: ANALYTICS_MONITORING_SERVICE_URL
+    default_url: http://localhost:8014
+  ingestion_service:
+    env: INGESTION_SERVICE_URL
+    default_url: http://localhost:8015
+  realtime_ml_service:
+    env: REALTIME_ML_SERVICE_URL
+    default_url: http://localhost:8016
+  segmentation_service:
+    env: SEGMENTATION_SERVICE_URL
+    default_url: http://localhost:8017

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JourneyFeatureStoreRecord",
+  "type": "object",
+  "required": [
+    "tenant_id",
+    "key",
+    "value"
+  ],
+  "properties": {
+    "tenant_id": {
+      "type": "string"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^(journey|stage_cache|llm_budget|review_queue):"
+    },
+    "value": {
+      "type": "object"
+    },
+    "ttl": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false
+}

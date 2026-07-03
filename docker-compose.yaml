@@ -1,0 +1,149 @@
+services:
+  kafka:
+    image: apache/kafka:latest
+    ports:
+      - "9092:9092"
+    environment:
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+
+  opensearch:
+    image: opensearchproject/opensearch:2.11.0
+    environment:
+      - cluster.name=opensearch-cluster
+      - node.name=opensearch-node
+      - discovery.type=single-node
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - DISABLE_SECURITY_PLUGIN=true
+    ports:
+      - "9200:9200"
+
+  dragonfly:
+    image: ghcr.io/dragonflydb/dragonfly:latest
+    ports:
+      - "6379:6379"
+
+  feature-store:
+    build:
+      context: .
+      dockerfile: ./services/feature-store/Dockerfile
+    environment:
+      - REDIS_NODES=dragonfly:6379
+    ports:
+      - "9005:9000"
+
+  realtime-ml-service:
+    build:
+      context: .
+      dockerfile: ./services/realtime-ml-service/Dockerfile
+    depends_on:
+      - kafka
+      - dragonfly
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - EMBED_URL=http://realtime-ml-service:8005/embed
+      - FEATURE_STORE_URL=http://feature-store:9000
+    ports:
+      - "8005:8005"
+
+  ingestion-service:
+    build: ./services/ingestion-service
+    volumes:
+      - ./services/ingestion-service:/app/ingest_app
+    depends_on:
+      - kafka
+      - opensearch
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - OPENSEARCH_HOST=opensearch
+    ports:
+      - "8010:8001"
+
+  segmentation-service:
+    build:
+      context: .
+      dockerfile: ./services/segmentation-service/Dockerfile
+    volumes:
+      - ./services/segmentation-service:/app
+    depends_on:
+      - kafka
+      - opensearch
+      - dragonfly
+      - realtime-ml-service
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - EMBED_URL=http://realtime-ml-service:8005/embed
+      - EMBED_BATCH_URL=http://realtime-ml-service:8005/embed/batch
+      - OPENSEARCH_URL=http://opensearch:9200
+
+  intelligence-service:
+    build:
+      context: .
+      dockerfile: ./services/intelligence-service/Dockerfile
+    volumes:
+      - ./services/intelligence-service:/app
+    depends_on:
+      - kafka
+      - opensearch
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - OPENSEARCH_URL=http://opensearch:9200
+
+  llm-service:
+    build: ./services/llm-service
+    depends_on:
+      - kafka
+    ports:
+      - "8011:8001"
+
+  analytics-monitoring-service:
+    build: ./services/monitoring-service
+    ports:
+      - "8020:8020"
+
+  api-gateway:
+    build: ./services/search-service
+    volumes:
+      - ./services/search-service:/app
+    depends_on:
+      - ingestion-service
+      - opensearch
+    environment:
+      - INGESTION_SERVICE_URL=http://ingestion-service:8001
+      - EMBEDDING_SERVICE_URL=http://realtime-ml-service:8005/embed
+      - OPENSEARCH_SERVICE_HOST=opensearch
+    ports:
+      - "9000:8030"
+
+  batch-ml-job:
+    build:
+      context: .
+      dockerfile: ./services/batch-ml-service/Dockerfile
+    depends_on:
+      - opensearch
+      - dragonfly
+    environment:
+      - REDIS_HOST=dragonfly
+      - OPENSEARCH_SERVICE_HOST=opensearch
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    hostname: kafka-ui
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      - kafka

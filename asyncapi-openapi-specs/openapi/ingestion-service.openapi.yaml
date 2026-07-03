@@ -1,0 +1,154 @@
+openapi: 3.1.0
+info:
+  title: ingestion-service API
+  version: 1.0.0
+  description: HTTP ingestion APIs for single-call and batch-call publishing into Kafka.
+servers:
+  - url: http://localhost:8010
+paths:
+  /ingest/call:
+    post:
+      summary: Ingest a single call transcript
+      operationId: ingestCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestCallRequest'
+      responses:
+        '200':
+          description: Successfully queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+                  count: {type: integer}
+                  call_id: {type: string, nullable: true}
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /ingest/batch:
+    post:
+      summary: Ingest a batch of call transcripts
+      operationId: ingestBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestBatchRequest'
+      responses:
+        '200':
+          description: Successfully queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+                  count: {type: integer}
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /health:
+    get:
+      summary: Health check
+      operationId: health
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+components:
+  schemas:
+    Verbatim:
+      type: object
+      required: [sp, w]
+      properties:
+        sp:
+          type: string
+          enum: [Customer, Agent, System]
+        w:
+          type: string
+        s:
+          type: number
+          nullable: true
+        e:
+          type: number
+          nullable: true
+      additionalProperties: true
+    CallTranscriptEvent:
+      type: object
+      required: [plainTextTime]
+      properties:
+        call_id:
+          type: string
+          nullable: true
+        metadata:
+          type: object
+          properties:
+            ContactID: {type: string, nullable: true}
+            tenant: {type: string, nullable: true}
+            source: {type: string, nullable: true}
+          additionalProperties: true
+        plainTextTime:
+          type: object
+          required: [verbatims]
+          properties:
+            verbatims:
+              type: array
+              items:
+                $ref: '#/components/schemas/Verbatim'
+          additionalProperties: true
+      additionalProperties: true
+    IngestCallRequest:
+      type: object
+      required: [payload]
+      properties:
+        payload:
+          $ref: '#/components/schemas/CallTranscriptEvent'
+    IngestBatchRequest:
+      type: object
+      required: [payloads]
+      properties:
+        payloads:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CallTranscriptEvent'
+    ErrorEnvelope:
+      type: object
+      required: [error, service, ts_ms, trace_id]
+      properties:
+        error:
+          type: object
+          required: [code, message, category, retryable]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            category:
+              type: string
+              enum: [validation, dependency, timeout, authentication, authorization, processing, internal]
+            retryable: {type: boolean}
+            details:
+              type: object
+              nullable: true
+              additionalProperties: true
+        service: {type: string}
+        trace_id: {type: string}
+        call_id: {type: string, nullable: true}
+        ts_ms: {type: integer}
+        payload_ref: {type: string, nullable: true}

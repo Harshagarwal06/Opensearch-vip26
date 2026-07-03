@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.vscode/
+all_services_logs.txt
+debug_services_logs.txt
+diff.txt

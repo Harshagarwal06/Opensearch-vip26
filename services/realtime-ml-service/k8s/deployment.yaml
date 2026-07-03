@@ -1,0 +1,6 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: realtime-ml-service
+spec:
+  replicas: 2

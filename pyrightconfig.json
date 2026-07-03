@@ -1,0 +1,27 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "extraPaths": [
+    "environment_setup/dragonfly_deployment/schema",
+    "services/search-service",
+    "services/ingestion-service",
+    "services/segmentation-service",
+    "services/realtime-ml-service",
+    "services/intelligence-service",
+    "services/intelligence-service/cache",
+    "services/batch-ml-job",
+    "services/feature-store"
+  ],
+  "analysis": {
+    "extraPaths": [
+      "services/search-service",
+      "services/ingestion-service",
+      "services/segmentation-service",
+      "services/realtime-ml-service",
+      "services/intelligence-service",
+      "services/intelligence-service/cache",
+      "services/batch-ml-job",
+      "services/feature-store"
+    ]
+  }
+}

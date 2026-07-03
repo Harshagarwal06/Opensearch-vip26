@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: batch-ml-job
+  labels:
+    app: batch-ml-job
+    hydra.verint.com/owner: "manish.kumar01"
+    hydra.verint.com/pci-compliant: "false"
+    hydra.verint.com/env: "dev"
+    hydra.verint.com/team: "himalayanpeaks"
+    hydra.verint.com/owning-vp: "johnathan.oelsner"
+    hydra.verint.com/product-short-code: "a"
+    hydra.verint.com/production: "false"
+spec:
+  schedule: "0 0 * * *" # Runs every night at midnight
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: batch-ml-job
+        spec:
+          containers:
+          - name: batch-ml-job
+            image: quay.hydra.verint.com/call-intelligence/batch-ml-job:latest
+            env:
+            - name: OPENSEARCH_SERVICE_HOST
+              value: "opensearch"
+            - name: OPENSEARCH_SERVICE_PORT
+              value: "9200"
+            - name: REDIS_HOST
+              value: "dragonfly"
+            - name: REDIS_PORT
+              value: "6379"
+            - name: TENANT
+              value: "tenantA"
+            - name: NUM_CLUSTERS
+              value: "10"
+            resources:
+              requests:
+                cpu: "500m"
+                memory: "512Mi"
+              limits:
+                cpu: "1"
+                memory: "1Gi"
+          restartPolicy: OnFailure

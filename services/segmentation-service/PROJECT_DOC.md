@@ -1,0 +1,2 @@
+# segmentation-service
+Consumes `call-transcripts` and produces `call-segments` using speaker filtering, overlap windowing, semantic splits, local intent boundaries, confidence scoring, and selective same-call refinement.

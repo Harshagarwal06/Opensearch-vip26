@@ -1,0 +1,95 @@
+{
+  "language": "en-US",
+  "mediaId": "202606020002",
+  "status": "Success",
+  "dateCreated": "2026-06-02T10:30:00Z",
+  "contentType": "audio/x-wav",
+  "channels": "future use",
+  "length": 170,
+  "metadata": {
+    "Agent_name": "Agent_Alex",
+    "Direction": 0,
+    "Duration_seconds": 170
+  },
+  "transcript_detailed": {
+    "words": [
+      {
+        "p": 1,
+        "c": 0.99,
+        "s": 0,
+        "e": 2000,
+        "w": "HELLO THANK YOU FOR CALLING",
+        "sp": "Agent"
+      },
+      {
+        "p": 2,
+        "c": 0.95,
+        "s": 2000,
+        "e": 4000,
+        "w": "This issue is happening again",
+        "sp": "Customer"
+      },
+      {
+        "p": 3,
+        "c": 0.94,
+        "s": 4000,
+        "e": 7000,
+        "w": "I am really frustrated with this service",
+        "sp": "Customer"
+      },
+      {
+        "p": 4,
+        "c": 0.98,
+        "s": 7000,
+        "e": 9000,
+        "w": "I apologize for the inconvenience",
+        "sp": "Agent"
+      },
+      {
+        "p": 5,
+        "c": 0.96,
+        "s": 9000,
+        "e": 12000,
+        "w": "This is unacceptable I want a manager",
+        "sp": "Customer"
+      },
+      {
+        "p": 6,
+        "c": 0.99,
+        "s": 12000,
+        "e": 15000,
+        "w": "Sure I will escalate this issue",
+        "sp": "Agent"
+      }
+    ]
+  },
+  "plainText": "HELLO THANK YOU FOR CALLING This issue is happening again I am really frustrated with this service I apologize for the inconvenience This is unacceptable I want a manager Sure I will escalate this issue",
+  "plainTextTime": {
+    "verbatims": [
+      {
+        "s": 0,
+        "e": 2000,
+        "w": "HELLO THANK YOU FOR CALLING",
+        "sp": "Agent"
+      },
+      {
+        "s": 2000,
+        "e": 7000,
+        "w": "This issue is happening again I am really frustrated with this service",
+        "sp": "Customer"
+      },
+      {
+        "s": 7000,
+        "e": 12000,
+        "w": "I apologize for the inconvenience This is unacceptable I want a manager",
+        "sp": "Agent/Customer"
+      },
+      {
+        "s": 12000,
+        "e": 15000,
+        "w": "Sure I will escalate this issue",
+        "sp": "Agent"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+environment:
+  name: Opensearch-api-gateway-vip26-env
+  identifier: Opensearchapigatewayvip26env
+  description: ""
+  tags: {}
+  type: PreProduction
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA

@@ -1,0 +1,48 @@
+{
+  "type": "record",
+  "name": "IntelligentSegmentEvent",
+  "namespace": "com.verint.events",
+  "doc": "A segment annotated with ML/LLM-derived label and optional embedding.",
+  "fields": [
+    {
+      "name": "call_id",
+      "type": "string"
+    },
+    {
+      "name": "text",
+      "type": "string"
+    },
+    {
+      "name": "label",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": {
+        "type": "enum",
+        "name": "SegmentPath",
+        "symbols": ["cluster", "cache", "similarity", "ml", "llm"]
+      }
+    },
+    {
+      "name": "embedding",
+      "type": ["null", {"type": "array", "items": "double"}],
+      "default": null
+    },
+    {
+      "name": "cluster_id",
+      "type": ["null", "int"],
+      "default": null
+    },
+    {
+      "name": "sentiment",
+      "type": ["null", "string"],
+      "default": null
+    },
+    {
+      "name": "sentiment_confidence",
+      "type": ["null", "double"],
+      "default": null
+    }
+  ]
+}

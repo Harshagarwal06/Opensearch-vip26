@@ -1,0 +1,6 @@
+{
+  "validate_stdout": "Schema validation PASSED",
+  "validate_rc": 0,
+  "compat_stdout": "Compatibility check PASSED",
+  "compat_rc": 0
+}

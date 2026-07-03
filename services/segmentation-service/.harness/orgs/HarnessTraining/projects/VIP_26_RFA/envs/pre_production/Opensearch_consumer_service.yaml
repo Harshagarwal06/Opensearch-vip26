@@ -1,0 +1,8 @@
+environment:
+  name: Opensearch_consumer_service
+  identifier: Opensearch_consumer_service
+  description: ""
+  tags: {}
+  type: PreProduction
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA

@@ -1,0 +1,6 @@
+environment:
+  name: dev
+  identifier: dev
+  orgIdentifier: default
+  projectIdentifier: data_platform
+  type: PreProduction

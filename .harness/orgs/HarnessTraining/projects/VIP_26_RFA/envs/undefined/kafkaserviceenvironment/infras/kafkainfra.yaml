@@ -1,0 +1,13 @@
+infrastructureDefinition:
+  name: kafka-infra
+  identifier: kafkainfra
+  orgIdentifier: HarnessTraining
+  projectIdentifier: VIP_26_RFA
+  environmentRef: kafkaserviceenvironment
+  deploymentType: NativeHelm
+  type: KubernetesDirect
+  spec:
+    connectorRef: vip26rfasaconnjit
+    namespace: test-quay-vip26-rfa
+    releaseName: release-<+INFRA_KEY_SHORT_ID>
+  allowSimultaneousDeployments: false

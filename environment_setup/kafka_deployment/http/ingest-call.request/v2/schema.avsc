@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "IngestCallRequest",
+  "namespace": "com.verint.http",
+  "doc": "HTTP request payload for ingesting a single call transcript.",
+  "fields": [
+    {
+      "name": "payload",
+      "type": "com.verint.events.CallTranscriptEvent",
+      "doc": "The CallTranscriptEvent to ingest."
+    }
+  ]
+}
